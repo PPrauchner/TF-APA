@@ -18,6 +18,12 @@ eficiência da separação.
 | Valor objetivo | `objective` | Total de unidades da onda dividido pelo número de corredores visitados. |
 | Melhor conhecido | `best_known` | Maior valor objetivo registrado para a instância em `best_objectives.csv`. |
 | Razão normalizada | `normalized_ratio` | Valor objetivo da solução dividido pelo melhor conhecido da instância; a soma dessas razões nas 50 instâncias é a medida de desempenho do grupo. |
+| Fase 1 | `phase_one` | Etapa heurística: produz e melhora uma solução válida. |
+| Fase 2 | `phase_two` | Etapa de otimização exata que parte da solução da fase 1 e só pode melhorá-la. |
+| Dinkelbach | `dinkelbach` | Método que maximiza uma razão resolvendo uma sequência de problemas lineares, um por valor de λ. |
+| λ | `lambda` | Valor da razão corrente no método de Dinkelbach; começa no objetivo da fase 1. |
+| Estagnação | `stagnation` | Número de iterações seguidas da fase 1 sem melhora do valor objetivo. |
+| Piso guloso | `greedy_floor` | Solução válida simples, produzida antes de qualquer heurística, que garante um resultado mínimo. |
 
 ## Regras do problema
 
