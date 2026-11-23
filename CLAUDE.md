@@ -22,17 +22,21 @@ minutos; o enunciado está em `docs/enunciado.md`.
 
 ## Estrutura
 
-- `docs/` — enunciado, ADRs e configuração dos agentes.
-- `repo_oficial/challenge-sbpo-2025/` — clone local do repositório oficial, só como
-  referência (checker, `datasets/a|b|x`, `best_solutions/best_objectives.csv`). Não
-  é versionado aqui.
+Raiz = template oficial do desafio, copiado sem alterar (regulamento §4):
+
+- `checker.py`, `run_challenge.py`, `pom.xml`, `src/` — estrutura oficial; a lógica
+  vai só em `ChallengeSolver.java` (o `pom.xml` só muda se usar CPLEX/OR-Tools).
+- `datasets/a|b|x` — instâncias oficiais (imutáveis).
+- `best_solutions/best_objectives.csv` — valores de referência.
+- `docs/` — enunciado, ADRs, grills e configuração dos agentes.
+- `repo_oficial/` — clone antigo, ignorado pelo git; redundante agora.
 
 ## Restrições
 
 - Formato de saída estrito; solução infactível no checker vale zero na instância.
 - 600s por instância.
 - Semente fixa no código do grupo, para reproduzir o resultado na banca.
-- Nunca editar os arquivos de instância do repositório oficial.
+- Nunca editar os arquivos de `datasets/`.
 
 Domínio e glossário em `CONTEXT.md`; decisões em `docs/adr/`.
 

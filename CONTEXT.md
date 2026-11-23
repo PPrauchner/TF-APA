@@ -15,6 +15,9 @@ eficiência da separação.
 | Limites da onda | `wave_lower_bound`, `wave_upper_bound` | Faixa permitida para o total de unidades da onda (LB e UB). |
 | Instância | `instance` | Arquivo de entrada: pedidos, corredores e limites. |
 | Solução | `solution` | Pedidos escolhidos e corredores visitados, no formato de saída oficial. |
+| Valor objetivo | `objective` | Total de unidades da onda dividido pelo número de corredores visitados. |
+| Melhor conhecido | `best_known` | Maior valor objetivo registrado para a instância em `best_objectives.csv`. |
+| Razão normalizada | `normalized_ratio` | Valor objetivo da solução dividido pelo melhor conhecido da instância; a soma dessas razões nas 50 instâncias é a medida de desempenho do grupo. |
 
 ## Regras do problema
 
