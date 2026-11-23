@@ -10,9 +10,9 @@ Hoje o esqueleto oficial devolve `null`: não há solução alguma, e uma soluç
 ou fora do formato vale zero na instância. A nota da solução é competitiva e
 proporcional à melhor da turma, então o grupo precisa de soluções **factíveis em todas as
 50 instâncias** e com a maior **razão normalizada** possível, dentro de 600 s por
-instância e de um ambiente de avaliação com 8 vCPUs, 16 GB e Linux. A apresentação de 5
-minutos exige ainda explicar o problema e comparar os resultados com os valores de
-referência oficiais.
+instância e de um ambiente de avaliação com 8 vCPUs, 16 GB e Linux. A apresentação (10 a 20
+minutos, com pelo menos 5 só de formulação do problema) exige ainda explicar o
+problema e comparar os resultados com os valores de referência oficiais.
 
 ## Solution
 
@@ -65,8 +65,9 @@ para a apresentação, incluindo os slides em HTML.
 32. Como membro do grupo, quero uma tabela com objetivo, melhor conhecido e razão normalizada por instância, mais a soma normalizada e a soma bruta, para comparar com a referência oficial.
 33. Como membro do grupo, quero a comparação fase 1 × fase 2 por instância, para mostrar na apresentação o que o solver acrescenta.
 34. Como membro do grupo, quero a comparação (a) × (b) registrada, para justificar a escolha da representação.
-35. Como membro do grupo, quero os slides em HTML cobrindo problema (2 min) e abordagem e resultados (3 min), para a apresentação de 5 minutos.
+35. Como membro do grupo, quero os slides em HTML com 10 a 20 minutos no total, dos quais pelo menos 5 só de formulação do problema, para cumprir o tempo da disciplina.
 36. Como membro do grupo, quero que os slides usem os resultados reais da tabela, para a banca ver a comparação contra os valores oficiais.
+36a. Como membro do grupo, quero slides com muitas figuras e gráficos e linguagem em alto nível, sem formalismos que eu não domine, para cumprir o que a disciplina pede da apresentação.
 37. Como membro do grupo, quero conseguir justificar cada bloco essencial do código e cada decisão matemática, para responder à banca.
 38. Como avaliador, quero rodar `mvn clean package` e depois o jar com duas entradas e obter uma solução válida, para conferir a entrega sem passos extras.
 39. Como avaliador, quero conferir qualquer solução com `python checker.py`, para validar sem depender do código do grupo.

@@ -2,8 +2,8 @@
 
 Algoritmo para o Wave Order Picking Problem do desafio Mercado Livre / SBPO 2025,
 desenvolvido pelo grupo para a disciplina de Análise e Projeto de Algoritmos. A nota
-da solução é competitiva (proporcional à melhor da turma) e há apresentação de 5
-minutos; o enunciado está em `docs/enunciado.md`.
+da solução é competitiva (proporcional à melhor da turma) e há apresentação de 10 a 20
+minutos (≥ 5 só de formulação do problema); o enunciado está em `docs/enunciado.md`.
 
 ## Stack
 
