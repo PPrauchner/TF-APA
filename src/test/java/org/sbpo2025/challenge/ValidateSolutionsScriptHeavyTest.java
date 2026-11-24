@@ -42,17 +42,43 @@ class ValidateSolutionsScriptHeavyTest {
 
     @Test
     void exitsZeroWhenEverySolutionIsFeasible(@TempDir Path dir) throws IOException, InterruptedException {
-        Path instances = Path.of("datasets", "a");
+        Path instances = instancesFolderWith(dir, "instance_0001.txt");
+        Path solutions = Files.createDirectory(dir.resolve("solutions"));
         Instance good = loadInstance(instances.resolve("instance_0001.txt"));
-        AtomicSolutionWriter.write(new GreedySolver(good).solve(), dir.resolve("instance_0001.txt"));
+        AtomicSolutionWriter.write(new GreedySolver(good).solve(), solutions.resolve("instance_0001.txt"));
 
-        Process process = new ProcessBuilder("python", "scripts/validate_solutions.py", instances.toString(), dir.toString())
+        Process process = new ProcessBuilder("python", "scripts/validate_solutions.py", instances.toString(), solutions.toString())
                 .redirectErrorStream(true)
                 .start();
         String report = new String(process.getInputStream().readAllBytes());
 
         assertEquals(0, process.waitFor(), report);
         assertTrue(report.contains("1/1 feasible"), report);
+    }
+
+    @Test
+    void reportsInstancesWithoutSolutionAsFailure(@TempDir Path dir) throws IOException, InterruptedException {
+        Path instances = instancesFolderWith(dir, "instance_0001.txt", "instance_0002.txt");
+        Path solutions = Files.createDirectory(dir.resolve("solutions"));
+        Instance good = loadInstance(instances.resolve("instance_0001.txt"));
+        AtomicSolutionWriter.write(new GreedySolver(good).solve(), solutions.resolve("instance_0001.txt"));
+
+        Process process = new ProcessBuilder("python", "scripts/validate_solutions.py", instances.toString(), solutions.toString())
+                .redirectErrorStream(true)
+                .start();
+        String report = new String(process.getInputStream().readAllBytes());
+
+        assertEquals(1, process.waitFor(), report);
+        assertTrue(report.contains("MISSING    instance_0002.txt"), report);
+        assertTrue(report.contains("1/2 feasible"), report);
+    }
+
+    private static Path instancesFolderWith(Path dir, String... names) throws IOException {
+        Path instances = Files.createDirectory(dir.resolve("instances"));
+        for (String name : names) {
+            Files.copy(Path.of("datasets", "a", name), instances.resolve(name));
+        }
+        return instances;
     }
 
     private static Instance loadInstance(Path file) throws IOException {

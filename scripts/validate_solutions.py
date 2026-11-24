@@ -4,7 +4,8 @@ Validates every solution in a folder against the official checker.
 Responsibilities:
 - Check each solution file `X.txt` against the instance `X.txt` of the instances
   folder (the naming `run_challenge.py` produces).
-- List the infeasible solutions; exit code 0 when all are feasible, 1 otherwise.
+- List the infeasible solutions and the instances with no solution file; exit code 0
+  when all are feasible, 1 otherwise.
 
 Usage: python scripts/validate_solutions.py <instances_folder> <solutions_folder>
 """
@@ -54,9 +55,15 @@ def main(argv: list[str]) -> int:
         print("Usage: python scripts/validate_solutions.py <instances_folder> <solutions_folder>")
         return 2
     instances_folder, solutions_folder = argv[1], argv[2]
-    names = sorted(n for n in os.listdir(solutions_folder) if n.endswith(".txt"))
+    solution_names = {n for n in os.listdir(solutions_folder) if n.endswith(".txt")}
+    instance_names = {n for n in os.listdir(instances_folder) if n.endswith(".txt")}
+    names = sorted(solution_names | instance_names)
     infeasible = []
     for name in names:
+        if name not in solution_names:
+            print(f"MISSING    {name}  no solution file")
+            infeasible.append(name)
+            continue
         feasible, objective, reason = check(
             os.path.join(instances_folder, name), os.path.join(solutions_folder, name)
         )
@@ -67,7 +74,7 @@ def main(argv: list[str]) -> int:
             infeasible.append(name)
     print(f"{len(names) - len(infeasible)}/{len(names)} feasible")
     if infeasible:
-        print("Infeasible solutions:")
+        print("Infeasible or missing solutions:")
         for name in infeasible:
             print(f"  {name}")
         return 1
