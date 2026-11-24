@@ -20,6 +20,7 @@ public class ChallengeSolver {
     private final WaveConfig config;
     private final RunBudget budget;
     private final RunLog log;
+    private final PhaseTwo phaseTwo;
     private Consumer<ChallengeSolution> checkpoint = solution -> { };
 
     public ChallengeSolver(
@@ -36,9 +37,19 @@ public class ChallengeSolver {
     public ChallengeSolver(
             List<Map<Integer, Integer>> orders, List<Map<Integer, Integer>> aisles, int nItems, int waveSizeLB, int waveSizeUB,
             WaveConfig config, RunBudget budget, RunLog log) {
+        this(orders, aisles, nItems, waveSizeLB, waveSizeUB, config, budget, log, new ChildProcessPhaseTwo());
+    }
+
+    /**
+     * @param phaseTwo the phase two step; tests inject one that fails or returns bad candidates
+     */
+    ChallengeSolver(
+            List<Map<Integer, Integer>> orders, List<Map<Integer, Integer>> aisles, int nItems, int waveSizeLB, int waveSizeUB,
+            WaveConfig config, RunBudget budget, RunLog log, PhaseTwo phaseTwo) {
         this.config = config;
         this.budget = budget;
         this.log = log;
+        this.phaseTwo = phaseTwo;
         this.orders = orders;
         this.aisles = aisles;
         this.nItems = nItems;
@@ -46,12 +57,19 @@ public class ChallengeSolver {
         this.waveSizeUB = waveSizeUB;
     }
 
+    /**
+     * Registers who receives every new best solution as soon as it exists (the entry point
+     * writes it to the output file), so a solution is on disk before phase two starts.
+     *
+     * @param checkpoint receives each improving solution
+     */
     public void onImprovement(Consumer<ChallengeSolution> checkpoint) {
         this.checkpoint = checkpoint;
     }
 
     public ChallengeSolution solve(StopWatch stopWatch) {
         Instance instance = Instance.of(orders, aisles, nItems, waveSizeLB, waveSizeUB);
+        SolutionEvaluator evaluator = new SolutionEvaluator(instance);
         log.start(config);
         long phaseStart = System.currentTimeMillis();
         long phaseStartElapsed = budget.elapsedMillis();
@@ -65,10 +83,87 @@ public class ChallengeSolver {
                         () -> budget.canStartNew() && budget.elapsedMillis() - phaseStartElapsed < phaseLimit,
                         checkpoint);
             }
-            log.phase("phase_one", System.currentTimeMillis() - phaseStart, new SolutionEvaluator(instance).objective(solution));
+            log.phase("phase_one", System.currentTimeMillis() - phaseStart, evaluator.objective(solution));
+            solution = runPhaseTwo(instance, evaluator, solution);
         }
         log.finish(budget.canStartNew() ? "completed" : "budget_exhausted");
         return solution;
+    }
+
+    /**
+     * Runs phase two. Each candidate it hands over, while it runs or at the end, is taken only
+     * if it is feasible and strictly better than the best so far, and is then written at once
+     * through the checkpoint. Any failure (exception, error, dead child, missing native library)
+     * keeps the best solution taken so far, which is {@code current} if none was.
+     */
+    private ChallengeSolution runPhaseTwo(Instance instance, SolutionEvaluator evaluator, ChallengeSolution current) {
+        if (config.phaseTwo() == WaveConfig.PhaseTwo.OFF) {
+            log.detail("phase_two_status", "skipped: wave.phaseTwo=off");
+            return current;
+        }
+        if (!budget.canStartNew()) {
+            log.detail("phase_two_status", "skipped: budget exhausted");
+            return current;
+        }
+        long phaseStart = System.currentTimeMillis();
+        Best best = new Best(evaluator, current);
+        String status;
+        try {
+            PhaseTwo.Outcome outcome = phaseTwo.improve(instance, current, budget, config, best::offer);
+            best.offer(outcome.candidate());
+            status = best.verdict() + " (" + outcome.status() + ")";
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            status = best.verdict() + " (interrupted)";
+        } catch (Throwable t) {
+            status = best.verdict() + " (failed: " + t + ")";
+        }
+        log.detail("phase_two_status", status);
+        log.phase("phase_two", System.currentTimeMillis() - phaseStart, evaluator.objective(best.solution));
+        return best.solution;
+    }
+
+    /** Best solution during phase two; takes only feasible, strictly better candidates. */
+    private final class Best {
+        private final SolutionEvaluator evaluator;
+        ChallengeSolution solution;
+        private Fraction objective;
+        private boolean improved;
+        private String lastRejection;
+
+        Best(SolutionEvaluator evaluator, ChallengeSolution start) {
+            this.evaluator = evaluator;
+            this.solution = start;
+            this.objective = evaluator.objective(start);
+        }
+
+        void offer(ChallengeSolution candidate) {
+            if (candidate == null) {
+                return;
+            }
+            if (!evaluator.isFeasible(candidate)) {
+                lastRejection = "rejected infeasible candidate";
+                return;
+            }
+            Fraction value = evaluator.objective(candidate);
+            if (value.compareTo(objective) <= 0) {
+                if (!improved) {
+                    lastRejection = "kept phase one, no strict improvement";
+                }
+                return;
+            }
+            solution = candidate;
+            objective = value;
+            improved = true;
+            checkpoint.accept(candidate);
+        }
+
+        String verdict() {
+            if (improved) {
+                return "improved";
+            }
+            return lastRejection != null ? lastRejection : "kept phase one";
+        }
     }
 
     /*

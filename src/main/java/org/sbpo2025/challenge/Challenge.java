@@ -96,9 +96,10 @@ public class Challenge {
         challenge.readInput(args[0]);
         var challengeSolver = new ChallengeSolver(
                 challenge.orders, challenge.aisles, challenge.nItems, challenge.waveSizeLB, challenge.waveSizeUB);
+        // Write each new best solution right away: phase one is on disk before phase two starts.
         challengeSolver.onImprovement(solution -> challenge.writeOutput(solution, args[1]));
-        if (challengeSolver.solve(stopWatch) == null) {
-            System.err.println("Solution not found");
-        }
+        ChallengeSolution challengeSolution = challengeSolver.solve(stopWatch);
+
+        challenge.writeOutput(challengeSolution, args[1]);
     }
 }

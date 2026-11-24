@@ -63,6 +63,7 @@ class OrderPhaseOneTest {
     private ChallengeSolution solve(String mode, long elapsed, List<ChallengeSolution> checkpoints) {
         Properties properties = new Properties();
         properties.setProperty("wave.phaseOne", mode);
+        properties.setProperty("wave.phaseTwo", "off");
         properties.setProperty("wave.seed", "7");
         properties.setProperty("wave.phaseOneIterations", "100");
         properties.setProperty("wave.phaseOneStagnation", "100");

@@ -55,6 +55,16 @@ public final class RunLog {
     }
 
     /**
+     * Records a fact about the run that is not a phase result (e.g. how phase two ended).
+     *
+     * @param key what the line is about
+     * @param value the fact
+     */
+    public void detail(String key, String value) {
+        out.println(key + ": " + value);
+    }
+
+    /**
      * Records why the run ended.
      *
      * @param reason termination reason

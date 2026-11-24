@@ -23,7 +23,7 @@ final class TestInstances {
             int upperBound) {
 
         ChallengeSolver solver() {
-            return new ChallengeSolver(orders, aisles, nItems, lowerBound, upperBound);
+            return TestInstances.solver(orders, aisles, nItems, lowerBound, upperBound);
         }
 
         SolutionEvaluator evaluator() {
@@ -44,9 +44,19 @@ final class TestInstances {
         return new ArrayList<>(List.of(rows));
     }
 
+    /** Official limits with phase two off: tests of the greedy floor must not start the solver. */
+    static final WaveConfig FLOOR_ONLY = new WaveConfig(
+            600_000, 15_000, WaveConfig.DEFAULT_SEED, WaveConfig.PhaseOne.AISLES, WaveConfig.PhaseTwo.OFF);
+
     static ChallengeSolver solver(
             List<Map<Integer, Integer>> orders, List<Map<Integer, Integer>> aisles, int nItems, int lb, int ub) {
-        return new ChallengeSolver(orders, aisles, nItems, lb, ub);
+        return new ChallengeSolver(
+                orders, aisles, nItems, lb, ub, FLOOR_ONLY, RunBudget.forProcess(FLOOR_ONLY), RunLog.toStandardOutput());
+    }
+
+    /** Budget that starts now, independent of how long the test JVM has been running. */
+    static RunBudget budgetFromNow(long limitMillis, long reserveMillis) {
+        return new RunBudget(System::currentTimeMillis, System.currentTimeMillis(), limitMillis, reserveMillis);
     }
 
     static Loaded load(Path file) throws IOException {
