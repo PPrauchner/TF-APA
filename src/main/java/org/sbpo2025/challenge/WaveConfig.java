@@ -12,8 +12,18 @@ import java.util.Properties;
  * @param seed fixed seed of the group's code
  * @param phaseOne representation used by the phase one heuristic
  * @param phaseTwo state of phase two (on, off, or on with an injected failure)
+ * @param phaseOneIterations maximum number of moves sampled in phase one
+ * @param phaseOneStagnation maximum consecutive samples without an improvement
  */
-public record WaveConfig(long timeLimitMillis, long reserveMillis, long seed, PhaseOne phaseOne, PhaseTwo phaseTwo) {
+public record WaveConfig(long timeLimitMillis, long reserveMillis, long seed, PhaseOne phaseOne, PhaseTwo phaseTwo,
+                         long phaseOneIterations, long phaseOneStagnation) {
+
+    private static final long DEFAULT_ITERATIONS = 1_000;
+    private static final long DEFAULT_STAGNATION = 500;
+
+    public WaveConfig(long timeLimitMillis, long reserveMillis, long seed, PhaseOne phaseOne, PhaseTwo phaseTwo) {
+        this(timeLimitMillis, reserveMillis, seed, phaseOne, phaseTwo, DEFAULT_ITERATIONS, DEFAULT_STAGNATION);
+    }
 
     /** Seed used when {@code wave.seed} is not set. */
     public static final long DEFAULT_SEED = 20250601L;
@@ -33,11 +43,13 @@ public record WaveConfig(long timeLimitMillis, long reserveMillis, long seed, Ph
      */
     public static WaveConfig fromProperties(Properties properties) {
         return new WaveConfig(
-                seconds(properties, "wave.timeLimitSeconds", 600) * 1000,
-                seconds(properties, "wave.reserveSeconds", 15) * 1000,
+                nonNegative(properties, "wave.timeLimitSeconds", 600) * 1000,
+                nonNegative(properties, "wave.reserveSeconds", 15) * 1000,
                 number(properties, "wave.seed", DEFAULT_SEED),
                 choice(properties, "wave.phaseOne", PhaseOne.AISLES, PhaseOne.values()),
-                choice(properties, "wave.phaseTwo", PhaseTwo.ON, PhaseTwo.values()));
+                choice(properties, "wave.phaseTwo", PhaseTwo.ON, PhaseTwo.values()),
+                nonNegative(properties, "wave.phaseOneIterations", DEFAULT_ITERATIONS),
+                nonNegative(properties, "wave.phaseOneStagnation", DEFAULT_STAGNATION));
     }
 
     /**
@@ -50,10 +62,12 @@ public record WaveConfig(long timeLimitMillis, long reserveMillis, long seed, Ph
                 + "wave.reserveSeconds=" + reserveMillis / 1000 + "\n"
                 + "wave.seed=" + seed + "\n"
                 + "wave.phaseOne=" + phaseOne.name().toLowerCase(Locale.ROOT) + "\n"
-                + "wave.phaseTwo=" + phaseTwo.name().toLowerCase(Locale.ROOT);
+                + "wave.phaseTwo=" + phaseTwo.name().toLowerCase(Locale.ROOT) + "\n"
+                + "wave.phaseOneIterations=" + phaseOneIterations + "\n"
+                + "wave.phaseOneStagnation=" + phaseOneStagnation;
     }
 
-    private static long seconds(Properties properties, String key, long fallback) {
+    private static long nonNegative(Properties properties, String key, long fallback) {
         long value = number(properties, key, fallback);
         if (value < 0) {
             throw new IllegalArgumentException(key + " must not be negative: " + value);

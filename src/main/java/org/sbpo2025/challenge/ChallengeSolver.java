@@ -72,11 +72,18 @@ public class ChallengeSolver {
         SolutionEvaluator evaluator = new SolutionEvaluator(instance);
         log.start(config);
         long phaseStart = System.currentTimeMillis();
+        long phaseStartElapsed = budget.elapsedMillis();
+        long phaseLimit = config.timeLimitMillis() / 4;
         // The greedy floor always runs: it is the guaranteed valid output.
         ChallengeSolution solution = new GreedySolver(instance).solve();
         if (solution != null) {
-            log.phase("phase_one", System.currentTimeMillis() - phaseStart, evaluator.objective(solution));
             checkpoint.accept(solution);
+            if (config.phaseOne() == WaveConfig.PhaseOne.ORDERS) {
+                solution = new OrderPhaseOne(instance).improve(solution, config,
+                        () -> budget.canStartNew() && budget.elapsedMillis() - phaseStartElapsed < phaseLimit,
+                        checkpoint);
+            }
+            log.phase("phase_one", System.currentTimeMillis() - phaseStart, evaluator.objective(solution));
             solution = runPhaseTwo(instance, evaluator, solution);
         }
         log.finish(budget.canStartNew() ? "completed" : "budget_exhausted");
