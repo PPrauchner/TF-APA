@@ -82,7 +82,7 @@ final class DinkelbachSolver {
         long buildStart = System.currentTimeMillis();
         Loader.loadNativeLibraries();
         buildModel();
-        report("model built in " + (System.currentTimeMillis() - buildStart) + " ms");
+        report("model built in " + (System.currentTimeMillis() - buildStart) + " ms; CP-SAT seed " + cpSatSeed(seed));
 
         Incumbent incumbent = new Incumbent(new SolutionEvaluator(instance), start);
         boolean retrying = false;
@@ -99,7 +99,7 @@ final class DinkelbachSolver {
             solver.getParameters()
                     .setMaxTimeInSeconds(limit / 1000.0)
                     .setNumWorkers(WORKERS)
-                    .setRandomSeed((int) seed)
+                    .setRandomSeed(cpSatSeed(seed))
                     .setLogSearchProgress(false);
             setObjectiveAndHint(lambda, incumbent.best);
             // CP-SAT can overrun its own time limit on large models; stop it explicitly as well.
@@ -133,6 +133,20 @@ final class DinkelbachSolver {
             }
         }
         return incumbent.best;
+    }
+
+    /**
+     * CP-SAT takes a 32-bit seed. Folding both halves of the group's 64-bit seed (as
+     * {@link Long#hashCode(long)} does) keeps every bit relevant, unlike a plain cast that drops
+     * the high half; non-negative seeds below 2^31, like the default, map to themselves. Distinct
+     * 64-bit seeds can still share a CP-SAT seed, which is unavoidable with 32 bits; the same
+     * seed always gives the same CP-SAT seed.
+     *
+     * @param seed the group's seed ({@code wave.seed})
+     * @return the seed passed to CP-SAT
+     */
+    static int cpSatSeed(long seed) {
+        return Long.hashCode(seed);
     }
 
     /** Best wave so far, shared with the solution callback. */
