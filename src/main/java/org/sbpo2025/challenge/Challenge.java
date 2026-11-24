@@ -3,10 +3,9 @@ package org.sbpo2025.challenge;
 import org.apache.commons.lang3.time.StopWatch;
 
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -75,31 +74,7 @@ public class Challenge {
             return;
         }
         try {
-            BufferedWriter writer = new BufferedWriter(new FileWriter(outputFilePath));
-            var orders = challengeSolution.orders();
-            var aisles = challengeSolution.aisles();
-
-            // Write the number of orders
-            writer.write(String.valueOf(orders.size()));
-            writer.newLine();
-
-            // Write each order
-            for (int order : orders) {
-                writer.write(String.valueOf(order));
-                writer.newLine();
-            }
-
-            // Write the number of aisles
-            writer.write(String.valueOf(aisles.size()));
-            writer.newLine();
-
-            // Write each aisle
-            for (int aisle : aisles) {
-                writer.write(String.valueOf(aisle));
-                writer.newLine();
-            }
-
-            writer.close();
+            AtomicSolutionWriter.write(challengeSolution, Path.of(outputFilePath));
             System.out.println("Output written to " + outputFilePath);
 
         } catch (IOException e) {

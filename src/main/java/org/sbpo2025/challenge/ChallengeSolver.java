@@ -16,9 +16,27 @@ public class ChallengeSolver {
     protected int nItems;
     protected int waveSizeLB;
     protected int waveSizeUB;
+    private final WaveConfig config;
+    private final RunBudget budget;
+    private final RunLog log;
 
     public ChallengeSolver(
             List<Map<Integer, Integer>> orders, List<Map<Integer, Integer>> aisles, int nItems, int waveSizeLB, int waveSizeUB) {
+        this(orders, aisles, nItems, waveSizeLB, waveSizeUB, WaveConfig.fromProperties(System.getProperties()));
+    }
+
+    private ChallengeSolver(
+            List<Map<Integer, Integer>> orders, List<Map<Integer, Integer>> aisles, int nItems, int waveSizeLB, int waveSizeUB,
+            WaveConfig config) {
+        this(orders, aisles, nItems, waveSizeLB, waveSizeUB, config, RunBudget.forProcess(config), RunLog.toStandardOutput());
+    }
+
+    public ChallengeSolver(
+            List<Map<Integer, Integer>> orders, List<Map<Integer, Integer>> aisles, int nItems, int waveSizeLB, int waveSizeUB,
+            WaveConfig config, RunBudget budget, RunLog log) {
+        this.config = config;
+        this.budget = budget;
+        this.log = log;
         this.orders = orders;
         this.aisles = aisles;
         this.nItems = nItems;
@@ -27,8 +45,16 @@ public class ChallengeSolver {
     }
 
     public ChallengeSolution solve(StopWatch stopWatch) {
-        // Implement your solution here
-        return null;
+        Instance instance = Instance.of(orders, aisles, nItems, waveSizeLB, waveSizeUB);
+        log.start(config);
+        long phaseStart = System.currentTimeMillis();
+        // The greedy floor always runs: it is the guaranteed valid output.
+        ChallengeSolution solution = new GreedySolver(instance).solve();
+        if (solution != null) {
+            log.phase("phase_one", System.currentTimeMillis() - phaseStart, new SolutionEvaluator(instance).objective(solution));
+        }
+        log.finish(budget.canStartNew() ? "completed" : "budget_exhausted");
+        return solution;
     }
 
     /*
