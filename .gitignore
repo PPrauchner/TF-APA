@@ -1,3 +1,4 @@
 .claude/
 repo_oficial/
 target/
+__pycache__/
