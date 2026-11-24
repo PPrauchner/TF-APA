@@ -22,6 +22,21 @@ class EndToEndHeavyTest {
     void everyOfficialInstanceYieldsAFeasibleSolution(@TempDir Path dir) throws IOException, InterruptedException {
         List<Path> instances = TestInstances.officialInstances();
         assertEquals(50, instances.size());
+        // Phase two would spend up to the whole 600 s budget per instance here; it has its own
+        // heavy test (PhaseTwoChildProcessHeavyTest). This test checks the entry point and format.
+        String previous = System.setProperty("wave.phaseTwo", "off");
+        try {
+            runAll(dir, instances);
+        } finally {
+            if (previous == null) {
+                System.clearProperty("wave.phaseTwo");
+            } else {
+                System.setProperty("wave.phaseTwo", previous);
+            }
+        }
+    }
+
+    private static void runAll(Path dir, List<Path> instances) throws IOException, InterruptedException {
         for (Path instance : instances) {
             Path output = dir.resolve(instance.getParent().getFileName() + "_" + instance.getFileName());
             Challenge.main(new String[] {instance.toString(), output.toString()});

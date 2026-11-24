@@ -10,8 +10,9 @@ minutos (≥ 5 só de formulação do problema); o enunciado está em `docs/enun
 - Java 17 + Maven, sobre o esqueleto oficial (`Challenge`, `ChallengeSolver`,
   `ChallengeSolution`). A lógica de resolução vai em `ChallengeSolver`.
 - Checker oficial em Python 3.8+ (numpy): `python checker.py <instancia> <solucao>`.
-- Solver (CPLEX 22.11, OR-Tools 9.11) e meta-heurística: opcionais, ainda não
-  escolhidos.
+- OR-Tools 9.11 (CP-SAT) é dependência decidida: a fase 2 (Dinkelbach) roda num
+  processo filho (ADR 0001, issue #10). CPLEX fica de fora. A fase 1 é heurística em
+  Java puro.
 
 ## Comandos
 

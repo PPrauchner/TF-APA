@@ -1,5 +1,8 @@
 package org.sbpo2025.challenge;
 
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -27,28 +30,27 @@ public final class Instance {
     public final int[] aisleQuantity;
 
     private Instance(
-            int itemCount, List<Map<Integer, Integer>> orders, List<Map<Integer, Integer>> aisles, int lb, int ub) {
+            int itemCount, int lb, int ub,
+            int[] orderStart, int[] orderItem, int[] orderQuantity,
+            int[] aisleStart, int[] aisleItem, int[] aisleQuantity) {
         this.itemCount = itemCount;
-        this.orderCount = orders.size();
-        this.aisleCount = aisles.size();
+        this.orderCount = orderStart.length - 1;
+        this.aisleCount = aisleStart.length - 1;
         this.waveLowerBound = lb;
         this.waveUpperBound = ub;
+        this.orderStart = orderStart;
+        this.orderItem = orderItem;
+        this.orderQuantity = orderQuantity;
+        this.aisleStart = aisleStart;
+        this.aisleItem = aisleItem;
+        this.aisleQuantity = aisleQuantity;
 
-        this.orderStart = new int[orderCount + 1];
         this.orderUnits = new long[orderCount];
-        int[][] orderRows = flatten(orders, orderStart);
-        this.orderItem = orderRows[0];
-        this.orderQuantity = orderRows[1];
         for (int order = 0; order < orderCount; order++) {
             for (int k = orderStart[order]; k < orderStart[order + 1]; k++) {
                 orderUnits[order] += orderQuantity[k];
             }
         }
-
-        this.aisleStart = new int[aisleCount + 1];
-        int[][] aisleRows = flatten(aisles, aisleStart);
-        this.aisleItem = aisleRows[0];
-        this.aisleQuantity = aisleRows[1];
     }
 
     /**
@@ -67,7 +69,61 @@ public final class Instance {
             int itemCount,
             int waveLowerBound,
             int waveUpperBound) {
-        return new Instance(itemCount, orders, aisles, waveLowerBound, waveUpperBound);
+        int[] orderStart = new int[orders.size() + 1];
+        int[][] orderRows = flatten(orders, orderStart);
+        int[] aisleStart = new int[aisles.size() + 1];
+        int[][] aisleRows = flatten(aisles, aisleStart);
+        return new Instance(itemCount, waveLowerBound, waveUpperBound,
+                orderStart, orderRows[0], orderRows[1], aisleStart, aisleRows[0], aisleRows[1]);
+    }
+
+    /**
+     * Writes the instance in a compact binary form, read back by {@link #readFrom}. Used to
+     * hand the instance to the phase two child process.
+     *
+     * @param out destination
+     * @throws IOException if writing fails
+     */
+    public void writeTo(DataOutputStream out) throws IOException {
+        out.writeInt(itemCount);
+        out.writeInt(waveLowerBound);
+        out.writeInt(waveUpperBound);
+        writeArray(out, orderStart);
+        writeArray(out, orderItem);
+        writeArray(out, orderQuantity);
+        writeArray(out, aisleStart);
+        writeArray(out, aisleItem);
+        writeArray(out, aisleQuantity);
+    }
+
+    /**
+     * Reads an instance written by {@link #writeTo}.
+     *
+     * @param in source
+     * @return the instance
+     * @throws IOException if reading fails
+     */
+    public static Instance readFrom(DataInputStream in) throws IOException {
+        int itemCount = in.readInt();
+        int lb = in.readInt();
+        int ub = in.readInt();
+        return new Instance(itemCount, lb, ub,
+                readArray(in), readArray(in), readArray(in), readArray(in), readArray(in), readArray(in));
+    }
+
+    private static void writeArray(DataOutputStream out, int[] values) throws IOException {
+        out.writeInt(values.length);
+        for (int value : values) {
+            out.writeInt(value);
+        }
+    }
+
+    private static int[] readArray(DataInputStream in) throws IOException {
+        int[] values = new int[in.readInt()];
+        for (int k = 0; k < values.length; k++) {
+            values[k] = in.readInt();
+        }
+        return values;
     }
 
     private static int[][] flatten(List<Map<Integer, Integer>> rows, int[] start) {
