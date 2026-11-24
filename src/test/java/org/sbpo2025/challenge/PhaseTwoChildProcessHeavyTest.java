@@ -2,6 +2,7 @@ package org.sbpo2025.challenge;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -80,8 +81,9 @@ class PhaseTwoChildProcessHeavyTest {
 
     @Test
     void phaseTwoImprovesAnInstanceOfSetAWithinTheBudget() throws IOException {
+        // Stops at the first instance that improves (a-0001 does within seconds); 20 s per
+        // instance is only the worst case if none does.
         long limit = 20_000;
-        int improved = 0;
         for (Path file : TestInstances.officialInstances()) {
             if (!file.getParent().getFileName().toString().equals("a")) {
                 continue;
@@ -100,10 +102,9 @@ class PhaseTwoChildProcessHeavyTest {
             int comparison = loaded.evaluator().objective(solution).compareTo(loaded.evaluator().objective(floor));
             assertTrue(comparison >= 0, file + " got worse\n" + log());
             if (comparison > 0) {
-                improved++;
-                break;
+                return;
             }
         }
-        assertTrue(improved > 0, "phase two improved no instance of a\n" + log());
+        fail("phase two improved no instance of a\n" + log());
     }
 }
