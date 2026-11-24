@@ -50,12 +50,12 @@ class PhaseTwoFallbackTest {
 
     @Test
     void greedyIsTheExpectedPhaseOneSolution() {
-        assertEquals(GREEDY, solve(WaveConfig.PhaseTwo.OFF, (i, s, b, c) -> null));
+        assertEquals(GREEDY, solve(WaveConfig.PhaseTwo.OFF, (i, s, b, c, out) -> null));
     }
 
     @Test
     void exceptionKeepsPhaseOne() {
-        ChallengeSolution solution = solve(WaveConfig.PhaseTwo.ON, (i, s, b, c) -> {
+        ChallengeSolution solution = solve(WaveConfig.PhaseTwo.ON, (i, s, b, c, out) -> {
             throw new IllegalStateException("solver exploded");
         });
         assertEquals(GREEDY, solution);
@@ -65,7 +65,7 @@ class PhaseTwoFallbackTest {
 
     @Test
     void errorSuchAsMissingNativeLibraryKeepsPhaseOne() {
-        ChallengeSolution solution = solve(WaveConfig.PhaseTwo.ON, (i, s, b, c) -> {
+        ChallengeSolution solution = solve(WaveConfig.PhaseTwo.ON, (i, s, b, c, out) -> {
             throw new UnsatisfiedLinkError("no jniortools in java.library.path");
         });
         assertEquals(GREEDY, solution);
@@ -74,7 +74,7 @@ class PhaseTwoFallbackTest {
 
     @Test
     void outOfMemoryKeepsPhaseOne() {
-        ChallengeSolution solution = solve(WaveConfig.PhaseTwo.ON, (i, s, b, c) -> {
+        ChallengeSolution solution = solve(WaveConfig.PhaseTwo.ON, (i, s, b, c, out) -> {
             throw new OutOfMemoryError("Java heap space");
         });
         assertEquals(GREEDY, solution);
@@ -83,7 +83,7 @@ class PhaseTwoFallbackTest {
     @Test
     void phaseOneIsCheckpointedBeforePhaseTwoStarts() {
         List<ChallengeSolution> seenWhenPhaseTwoStarted = new ArrayList<>();
-        solve(WaveConfig.PhaseTwo.ON, (i, s, b, c) -> {
+        solve(WaveConfig.PhaseTwo.ON, (i, s, b, c, out) -> {
             seenWhenPhaseTwoStarted.addAll(checkpoints);
             throw new IllegalStateException("dies after start");
         });
@@ -95,7 +95,7 @@ class PhaseTwoFallbackTest {
         // All units in one aisle: objective 3/1, but aisle 0 has no stock of item 1.
         ChallengeSolution infeasible = new ChallengeSolution(Set.of(0, 1), Set.of(0));
         ChallengeSolution solution = solve(WaveConfig.PhaseTwo.ON,
-                (i, s, b, c) -> new PhaseTwo.Outcome(infeasible, "fake"));
+                (i, s, b, c, out) -> new PhaseTwo.Outcome(infeasible, "fake"));
         assertEquals(GREEDY, solution);
         assertTrue(log().contains("rejected infeasible candidate"), log());
     }
@@ -104,7 +104,7 @@ class PhaseTwoFallbackTest {
     void candidateThatIsNotStrictlyBetterIsNotTaken() {
         // The phase one wave itself: feasible, same objective, so not an improvement.
         ChallengeSolution solution = solve(WaveConfig.PhaseTwo.ON,
-                (i, s, b, c) -> new PhaseTwo.Outcome(new ChallengeSolution(Set.of(0, 1), Set.of(0, 1)), "fake"));
+                (i, s, b, c, out) -> new PhaseTwo.Outcome(new ChallengeSolution(Set.of(0, 1), Set.of(0, 1)), "fake"));
         assertEquals(GREEDY, solution);
         assertTrue(log().contains("no strict improvement"), log());
         assertEquals(1, checkpoints.size());
@@ -114,13 +114,13 @@ class PhaseTwoFallbackTest {
     void worseCandidateIsNotTaken() {
         // Order 1 alone: objective 1/1 < 3/2.
         ChallengeSolution worse = new ChallengeSolution(Set.of(1), Set.of(1));
-        assertEquals(GREEDY, solve(WaveConfig.PhaseTwo.ON, (i, s, b, c) -> new PhaseTwo.Outcome(worse, "fake")));
+        assertEquals(GREEDY, solve(WaveConfig.PhaseTwo.ON, (i, s, b, c, out) -> new PhaseTwo.Outcome(worse, "fake")));
     }
 
     @Test
     void feasibleStrictlyBetterCandidateReplacesPhaseOneAndIsCheckpointed() {
         ChallengeSolution solution = solve(WaveConfig.PhaseTwo.ON,
-                (i, s, b, c) -> new PhaseTwo.Outcome(BETTER, "fake"));
+                (i, s, b, c, out) -> new PhaseTwo.Outcome(BETTER, "fake"));
         assertEquals(BETTER, solution);
         assertEquals(List.of(GREEDY, BETTER), checkpoints);
         assertTrue(log().contains("phase_two_status: improved"), log());
@@ -129,9 +129,44 @@ class PhaseTwoFallbackTest {
     }
 
     @Test
+    void candidateHandedOverWhilePhaseTwoRunsIsWrittenBeforeItEnds() {
+        List<ChallengeSolution> writtenBeforeReturn = new ArrayList<>();
+        ChallengeSolution solution = solve(WaveConfig.PhaseTwo.ON, (i, s, b, c, out) -> {
+            out.accept(BETTER);
+            writtenBeforeReturn.addAll(checkpoints);
+            return new PhaseTwo.Outcome(BETTER, "fake");
+        });
+        assertEquals(List.of(GREEDY, BETTER), writtenBeforeReturn);
+        assertEquals(BETTER, solution);
+        assertEquals(List.of(GREEDY, BETTER), checkpoints, "the same candidate is not written twice");
+    }
+
+    @Test
+    void improvementHandedOverSurvivesALaterFailure() {
+        ChallengeSolution solution = solve(WaveConfig.PhaseTwo.ON, (i, s, b, c, out) -> {
+            out.accept(BETTER);
+            throw new IllegalStateException("child died after improving");
+        });
+        assertEquals(BETTER, solution);
+        assertTrue(log().contains("phase_two_status: improved (failed: java.lang.IllegalStateException"), log());
+        assertTrue(log().contains("objective 2/1"), log());
+    }
+
+    @Test
+    void infeasibleCandidateHandedOverWhileRunningIsNotWritten() {
+        ChallengeSolution infeasible = new ChallengeSolution(Set.of(0, 1), Set.of(0));
+        ChallengeSolution solution = solve(WaveConfig.PhaseTwo.ON, (i, s, b, c, out) -> {
+            out.accept(infeasible);
+            return new PhaseTwo.Outcome(infeasible, "fake");
+        });
+        assertEquals(GREEDY, solution);
+        assertEquals(List.of(GREEDY), checkpoints);
+    }
+
+    @Test
     void phaseTwoOffNeverCallsIt() {
         AtomicBoolean called = new AtomicBoolean();
-        solve(WaveConfig.PhaseTwo.OFF, (i, s, b, c) -> {
+        solve(WaveConfig.PhaseTwo.OFF, (i, s, b, c, out) -> {
             called.set(true);
             return new PhaseTwo.Outcome(BETTER, "fake");
         });
@@ -146,7 +181,7 @@ class PhaseTwoFallbackTest {
                 WaveConfig.PhaseTwo.ON);
         RunLog log = new RunLog(new PrintStream(logBytes, true, StandardCharsets.UTF_8), "test");
         ChallengeSolution solution = new ChallengeSolver(ORDERS, AISLES, 2, 1, 3, config,
-                TestInstances.budgetFromNow(1_000, 1_000), log, (i, s, b, c) -> {
+                TestInstances.budgetFromNow(1_000, 1_000), log, (i, s, b, c, out) -> {
                     called.set(true);
                     return new PhaseTwo.Outcome(BETTER, "fake");
                 }).solve(StopWatch.createStarted());
@@ -158,7 +193,7 @@ class PhaseTwoFallbackTest {
     @Test
     void phaseTwoReceivesThePhaseOneSolution() {
         List<ChallengeSolution> starts = new ArrayList<>();
-        solve(WaveConfig.PhaseTwo.ON, (i, s, b, c) -> {
+        solve(WaveConfig.PhaseTwo.ON, (i, s, b, c, out) -> {
             starts.add(s);
             return new PhaseTwo.Outcome(null, "nothing found");
         });

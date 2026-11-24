@@ -1,17 +1,20 @@
 package org.sbpo2025.challenge;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
  * Entry point of the phase two child process, launched by {@link ChildProcessPhaseTwo}.
  *
- * <p>Arguments: problem file, output file, absolute deadline (epoch milliseconds), seed and
- * mode. It writes every improvement to the output file and stops by the deadline; a watchdog
- * halts it shortly after, whatever the solver is doing.
+ * <p>Arguments: problem file, solutions directory, absolute deadline (epoch milliseconds), seed
+ * and mode. It writes every improvement to a new numbered file in the solutions directory
+ * ({@link ChildProcessPhaseTwo#solutionFile}), never replacing one the parent may be reading,
+ * and stops by the deadline; a watchdog halts it shortly after, whatever the solver is doing.
  *
  * <p>This class must not reference OR-Tools types directly: when the library is missing,
  * the failure has to happen inside {@code main}'s try block, not while loading this class.
@@ -32,7 +35,7 @@ public final class PhaseTwoWorker {
     public static void main(String[] args) {
         try {
             Path problemFile = Path.of(args[0]);
-            Path output = Path.of(args[1]);
+            Path solutions = Path.of(args[1]);
             long deadline = Long.parseLong(args[2]);
             long seed = Long.parseLong(args[3]);
             String mode = args[4];
@@ -40,10 +43,12 @@ public final class PhaseTwoWorker {
 
             PhaseTwoProblem problem = PhaseTwoProblem.read(problemFile);
             if (MODE_FAIL.equals(mode)) {
-                injectFailure(problem.instance(), output);
+                injectFailure(problem.instance(), ChildProcessPhaseTwo.solutionFile(solutions, 1));
             }
-            new DinkelbachSolver(problem.instance(), seed, deadline,
-                    solution -> AtomicSolutionWriter.write(solution, output)).solve(problem.start());
+            AtomicInteger written = new AtomicInteger();
+            new DinkelbachSolver(problem.instance(), seed, deadline, solution -> AtomicSolutionWriter.write(
+                    solution, ChildProcessPhaseTwo.solutionFile(solutions, written.incrementAndGet())))
+                    .solve(problem.start());
             System.out.flush();
             System.exit(0);
         } catch (Throwable t) {
@@ -57,7 +62,7 @@ public final class PhaseTwoWorker {
      * Writes every order with a single aisle (a higher objective than any real wave on the
      * test instances, and infeasible) and halts without cleanup, like a crash.
      */
-    private static void injectFailure(Instance instance, Path output) throws java.io.IOException {
+    private static void injectFailure(Instance instance, Path output) throws IOException {
         Set<Integer> orders = IntStream.range(0, instance.orderCount).boxed().collect(Collectors.toCollection(TreeSet::new));
         AtomicSolutionWriter.write(new ChallengeSolution(orders, new TreeSet<>(Set.of(0))), output);
         System.out.println("phase_two_child: injected failure");

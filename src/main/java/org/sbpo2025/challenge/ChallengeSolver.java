@@ -84,8 +84,10 @@ public class ChallengeSolver {
     }
 
     /**
-     * Runs phase two and keeps its candidate only if it is feasible and strictly better.
-     * Any failure (exception, error, dead child, missing native library) keeps {@code current}.
+     * Runs phase two. Each candidate it hands over, while it runs or at the end, is taken only
+     * if it is feasible and strictly better than the best so far, and is then written at once
+     * through the checkpoint. Any failure (exception, error, dead child, missing native library)
+     * keeps the best solution taken so far, which is {@code current} if none was.
      */
     private ChallengeSolution runPhaseTwo(Instance instance, SolutionEvaluator evaluator, ChallengeSolution current) {
         if (config.phaseTwo() == WaveConfig.PhaseTwo.OFF) {
@@ -97,31 +99,64 @@ public class ChallengeSolver {
             return current;
         }
         long phaseStart = System.currentTimeMillis();
+        Best best = new Best(evaluator, current);
         String status;
-        ChallengeSolution result = current;
         try {
-            PhaseTwo.Outcome outcome = phaseTwo.improve(instance, current, budget, config);
-            ChallengeSolution candidate = outcome.candidate();
-            if (candidate == null) {
-                status = "kept phase one (" + outcome.status() + ")";
-            } else if (!evaluator.isFeasible(candidate)) {
-                status = "rejected infeasible candidate (" + outcome.status() + ")";
-            } else if (evaluator.objective(candidate).compareTo(evaluator.objective(current)) <= 0) {
-                status = "kept phase one, no strict improvement (" + outcome.status() + ")";
-            } else {
-                result = candidate;
-                checkpoint.accept(result);
-                status = "improved (" + outcome.status() + ")";
-            }
+            PhaseTwo.Outcome outcome = phaseTwo.improve(instance, current, budget, config, best::offer);
+            best.offer(outcome.candidate());
+            status = best.verdict() + " (" + outcome.status() + ")";
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            status = "kept phase one (interrupted)";
+            status = best.verdict() + " (interrupted)";
         } catch (Throwable t) {
-            status = "kept phase one (failed: " + t + ")";
+            status = best.verdict() + " (failed: " + t + ")";
         }
         log.detail("phase_two_status", status);
-        log.phase("phase_two", System.currentTimeMillis() - phaseStart, evaluator.objective(result));
-        return result;
+        log.phase("phase_two", System.currentTimeMillis() - phaseStart, evaluator.objective(best.solution));
+        return best.solution;
+    }
+
+    /** Best solution during phase two; takes only feasible, strictly better candidates. */
+    private final class Best {
+        private final SolutionEvaluator evaluator;
+        ChallengeSolution solution;
+        private Fraction objective;
+        private boolean improved;
+        private String lastRejection;
+
+        Best(SolutionEvaluator evaluator, ChallengeSolution start) {
+            this.evaluator = evaluator;
+            this.solution = start;
+            this.objective = evaluator.objective(start);
+        }
+
+        void offer(ChallengeSolution candidate) {
+            if (candidate == null) {
+                return;
+            }
+            if (!evaluator.isFeasible(candidate)) {
+                lastRejection = "rejected infeasible candidate";
+                return;
+            }
+            Fraction value = evaluator.objective(candidate);
+            if (value.compareTo(objective) <= 0) {
+                if (!improved) {
+                    lastRejection = "kept phase one, no strict improvement";
+                }
+                return;
+            }
+            solution = candidate;
+            objective = value;
+            improved = true;
+            checkpoint.accept(candidate);
+        }
+
+        String verdict() {
+            if (improved) {
+                return "improved";
+            }
+            return lastRejection != null ? lastRejection : "kept phase one";
+        }
     }
 
     /*
