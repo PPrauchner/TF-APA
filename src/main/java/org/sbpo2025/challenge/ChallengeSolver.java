@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 public class ChallengeSolver {
     private final long MAX_RUNTIME = 600000; // milliseconds; 10 minutes
@@ -19,6 +20,7 @@ public class ChallengeSolver {
     private final WaveConfig config;
     private final RunBudget budget;
     private final RunLog log;
+    private Consumer<ChallengeSolution> checkpoint = solution -> { };
 
     public ChallengeSolver(
             List<Map<Integer, Integer>> orders, List<Map<Integer, Integer>> aisles, int nItems, int waveSizeLB, int waveSizeUB) {
@@ -44,13 +46,25 @@ public class ChallengeSolver {
         this.waveSizeUB = waveSizeUB;
     }
 
+    public void onImprovement(Consumer<ChallengeSolution> checkpoint) {
+        this.checkpoint = checkpoint;
+    }
+
     public ChallengeSolution solve(StopWatch stopWatch) {
         Instance instance = Instance.of(orders, aisles, nItems, waveSizeLB, waveSizeUB);
         log.start(config);
         long phaseStart = System.currentTimeMillis();
+        long phaseStartElapsed = budget.elapsedMillis();
+        long phaseLimit = config.timeLimitMillis() / 4;
         // The greedy floor always runs: it is the guaranteed valid output.
         ChallengeSolution solution = new GreedySolver(instance).solve();
         if (solution != null) {
+            checkpoint.accept(solution);
+            if (config.phaseOne() == WaveConfig.PhaseOne.ORDERS) {
+                solution = new OrderPhaseOne(instance).improve(solution, config,
+                        () -> budget.canStartNew() && budget.elapsedMillis() - phaseStartElapsed < phaseLimit,
+                        checkpoint);
+            }
             log.phase("phase_one", System.currentTimeMillis() - phaseStart, new SolutionEvaluator(instance).objective(solution));
         }
         log.finish(budget.canStartNew() ? "completed" : "budget_exhausted");
