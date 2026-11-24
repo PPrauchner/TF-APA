@@ -78,9 +78,13 @@ final class OrderPhaseOne {
             if (new Fraction(units, aisles.size() + 1).compareTo(incumbent) <= 0) {
                 return null;
             }
+            // One clock read per greedy step: the aisle scan below is the hot loop.
+            if (!hasTime.getAsBoolean()) {
+                return null;
+            }
             int bestAisle = -1;
             long bestGain = 0;
-            for (int aisle = 0; aisle < instance.aisleCount && hasTime.getAsBoolean(); aisle++) {
+            for (int aisle = 0; aisle < instance.aisleCount; aisle++) {
                 if (aisles.contains(aisle)) {
                     continue;
                 }
@@ -93,7 +97,7 @@ final class OrderPhaseOne {
                     bestAisle = aisle;
                 }
             }
-            if (!hasTime.getAsBoolean() || bestAisle < 0 || (bestGain == 0 && uncovered > 0)) {
+            if (bestAisle < 0 || (bestGain == 0 && uncovered > 0)) {
                 return null;
             }
             aisles.add(bestAisle);

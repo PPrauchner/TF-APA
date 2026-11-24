@@ -32,6 +32,27 @@ class OrderPhaseOneTest {
     }
 
     @Test
+    void checksTheClockOncePerGreedyStepNotPerAisle() {
+        List<java.util.Map<Integer, Integer>> orders = new ArrayList<>();
+        List<java.util.Map<Integer, Integer>> aisles = new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            orders.add(TestInstances.row(0, 1));
+        }
+        for (int i = 0; i < 300; i++) {
+            aisles.add(TestInstances.row(0, i == 0 ? 1 : 6));
+        }
+        Instance wide = Instance.of(orders, aisles, 1, 1, 6);
+        WaveConfig config = WaveConfig.fromProperties(new Properties());
+        int[] calls = {0};
+        ChallengeSolution floor = new ChallengeSolution(Set.of(0), Set.of(0));
+        new OrderPhaseOne(wide).improve(floor, config, () -> {
+            calls[0]++;
+            return true;
+        }, solution -> { });
+        assertTrue(calls[0] < 300 * 5, "clock reads: " + calls[0]);
+    }
+
+    @Test
     void exhaustedBudgetStillReturnsAndCheckpointsTheFloor() {
         List<ChallengeSolution> checkpoints = new ArrayList<>();
         ChallengeSolution floor = solve("aisles", 0, new ArrayList<>());
