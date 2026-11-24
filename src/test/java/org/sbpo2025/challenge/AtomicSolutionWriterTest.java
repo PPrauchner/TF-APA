@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -43,6 +45,24 @@ class AtomicSolutionWriterTest {
             assertTrue(Files.exists(out));
         } finally {
             Files.deleteIfExists(out);
+        }
+    }
+
+    @Test
+    void fallsBackToPlainMoveWhenAtomicRenameIsNotSupported(@TempDir Path dir) throws IOException {
+        Path out = dir.resolve("sol.txt");
+        AtomicSolutionWriter.write(new ChallengeSolution(Set.of(0), Set.of(0)), out, (from, to, options) -> {
+            for (var option : options) {
+                if (option == StandardCopyOption.ATOMIC_MOVE) {
+                    throw new AtomicMoveNotSupportedException(from.toString(), to.toString(), "unsupported");
+                }
+            }
+            Files.move(from, to, options);
+        });
+
+        assertEquals(List.of("1", "0", "1", "0"), Files.readAllLines(out));
+        try (Stream<Path> files = Files.list(dir)) {
+            assertEquals(1, files.count());
         }
     }
 }

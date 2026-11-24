@@ -3,9 +3,12 @@ package org.sbpo2025.challenge;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.CopyOption;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -23,6 +26,16 @@ public final class AtomicSolutionWriter {
      * @throws IOException if the file cannot be written or moved
      */
     public static void write(ChallengeSolution solution, Path target) throws IOException {
+        write(solution, target, Files::move);
+    }
+
+    /** Moves a file; abstracted so tests can simulate a file system without atomic rename. */
+    @FunctionalInterface
+    interface Mover {
+        void move(Path from, Path to, CopyOption... options) throws IOException;
+    }
+
+    static void write(ChallengeSolution solution, Path target, Mover mover) throws IOException {
         Path absolute = target.toAbsolutePath();
         Path temporary = Files.createTempFile(absolute.getParent(), absolute.getFileName().toString(), ".tmp");
         try {
@@ -30,9 +43,24 @@ public final class AtomicSolutionWriter {
                 writeSet(writer, solution.orders());
                 writeSet(writer, solution.aisles());
             }
-            Files.move(temporary, absolute, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            makeReadableByOthers(temporary);
+            try {
+                mover.move(temporary, absolute, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException e) {
+                // Some file systems refuse atomic rename; a plain move still produces the output.
+                mover.move(temporary, absolute, StandardCopyOption.REPLACE_EXISTING);
+            }
         } finally {
             Files.deleteIfExists(temporary);
+        }
+    }
+
+    /** createTempFile yields mode 600 on POSIX; the final file should keep normal umask-like access. */
+    private static void makeReadableByOthers(Path file) throws IOException {
+        try {
+            Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rw-r--r--"));
+        } catch (UnsupportedOperationException e) {
+            // Not a POSIX file system (e.g. Windows): nothing to adjust.
         }
     }
 
