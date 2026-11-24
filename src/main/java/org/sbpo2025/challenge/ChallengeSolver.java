@@ -27,8 +27,7 @@ public class ChallengeSolver {
     }
 
     public ChallengeSolution solve(StopWatch stopWatch) {
-        // Implement your solution here
-        return null;
+        return new GreedySolver(Instance.of(orders, aisles, nItems, waveSizeLB, waveSizeUB)).solve();
     }
 
     /*
