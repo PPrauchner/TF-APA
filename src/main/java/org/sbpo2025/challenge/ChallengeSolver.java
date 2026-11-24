@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 public class ChallengeSolver {
     private final long MAX_RUNTIME = 600000; // milliseconds; 10 minutes
@@ -19,6 +20,8 @@ public class ChallengeSolver {
     private final WaveConfig config;
     private final RunBudget budget;
     private final RunLog log;
+    private final PhaseTwo phaseTwo;
+    private Consumer<ChallengeSolution> checkpoint = solution -> { };
 
     public ChallengeSolver(
             List<Map<Integer, Integer>> orders, List<Map<Integer, Integer>> aisles, int nItems, int waveSizeLB, int waveSizeUB) {
@@ -34,9 +37,19 @@ public class ChallengeSolver {
     public ChallengeSolver(
             List<Map<Integer, Integer>> orders, List<Map<Integer, Integer>> aisles, int nItems, int waveSizeLB, int waveSizeUB,
             WaveConfig config, RunBudget budget, RunLog log) {
+        this(orders, aisles, nItems, waveSizeLB, waveSizeUB, config, budget, log, new ChildProcessPhaseTwo());
+    }
+
+    /**
+     * @param phaseTwo the phase two step; tests inject one that fails or returns bad candidates
+     */
+    ChallengeSolver(
+            List<Map<Integer, Integer>> orders, List<Map<Integer, Integer>> aisles, int nItems, int waveSizeLB, int waveSizeUB,
+            WaveConfig config, RunBudget budget, RunLog log, PhaseTwo phaseTwo) {
         this.config = config;
         this.budget = budget;
         this.log = log;
+        this.phaseTwo = phaseTwo;
         this.orders = orders;
         this.aisles = aisles;
         this.nItems = nItems;
@@ -44,17 +57,71 @@ public class ChallengeSolver {
         this.waveSizeUB = waveSizeUB;
     }
 
+    /**
+     * Registers who receives every new best solution as soon as it exists (the entry point
+     * writes it to the output file), so a solution is on disk before phase two starts.
+     *
+     * @param checkpoint receives each improving solution
+     */
+    public void onImprovement(Consumer<ChallengeSolution> checkpoint) {
+        this.checkpoint = checkpoint;
+    }
+
     public ChallengeSolution solve(StopWatch stopWatch) {
         Instance instance = Instance.of(orders, aisles, nItems, waveSizeLB, waveSizeUB);
+        SolutionEvaluator evaluator = new SolutionEvaluator(instance);
         log.start(config);
         long phaseStart = System.currentTimeMillis();
         // The greedy floor always runs: it is the guaranteed valid output.
         ChallengeSolution solution = new GreedySolver(instance).solve();
         if (solution != null) {
-            log.phase("phase_one", System.currentTimeMillis() - phaseStart, new SolutionEvaluator(instance).objective(solution));
+            log.phase("phase_one", System.currentTimeMillis() - phaseStart, evaluator.objective(solution));
+            checkpoint.accept(solution);
+            solution = runPhaseTwo(instance, evaluator, solution);
         }
         log.finish(budget.canStartNew() ? "completed" : "budget_exhausted");
         return solution;
+    }
+
+    /**
+     * Runs phase two and keeps its candidate only if it is feasible and strictly better.
+     * Any failure (exception, error, dead child, missing native library) keeps {@code current}.
+     */
+    private ChallengeSolution runPhaseTwo(Instance instance, SolutionEvaluator evaluator, ChallengeSolution current) {
+        if (config.phaseTwo() == WaveConfig.PhaseTwo.OFF) {
+            log.detail("phase_two_status", "skipped: wave.phaseTwo=off");
+            return current;
+        }
+        if (!budget.canStartNew()) {
+            log.detail("phase_two_status", "skipped: budget exhausted");
+            return current;
+        }
+        long phaseStart = System.currentTimeMillis();
+        String status;
+        ChallengeSolution result = current;
+        try {
+            PhaseTwo.Outcome outcome = phaseTwo.improve(instance, current, budget, config);
+            ChallengeSolution candidate = outcome.candidate();
+            if (candidate == null) {
+                status = "kept phase one (" + outcome.status() + ")";
+            } else if (!evaluator.isFeasible(candidate)) {
+                status = "rejected infeasible candidate (" + outcome.status() + ")";
+            } else if (evaluator.objective(candidate).compareTo(evaluator.objective(current)) <= 0) {
+                status = "kept phase one, no strict improvement (" + outcome.status() + ")";
+            } else {
+                result = candidate;
+                checkpoint.accept(result);
+                status = "improved (" + outcome.status() + ")";
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            status = "kept phase one (interrupted)";
+        } catch (Throwable t) {
+            status = "kept phase one (failed: " + t + ")";
+        }
+        log.detail("phase_two_status", status);
+        log.phase("phase_two", System.currentTimeMillis() - phaseStart, evaluator.objective(result));
+        return result;
     }
 
     /*
