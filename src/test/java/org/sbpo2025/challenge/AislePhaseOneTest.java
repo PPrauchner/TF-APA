@@ -4,10 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
@@ -94,10 +98,6 @@ class AislePhaseOneTest {
 
     @Test
     void respectsTwentyFivePercentTimeCeilingAndPreservesRemainingBudget() {
-        Instance instance = Instance.of(
-                TestInstances.rows(TestInstances.row(0, 2), TestInstances.row(1, 2)),
-                TestInstances.rows(TestInstances.row(0, 2), TestInstances.row(1, 2)),
-                2, 2, 4);
         Properties properties = new Properties();
         properties.setProperty("wave.timeLimitSeconds", "40");
         properties.setProperty("wave.reserveSeconds", "5");
@@ -117,19 +117,73 @@ class AislePhaseOneTest {
         }, 0, config.timeLimitMillis(), config.reserveMillis());
 
         long[] phaseTwoUsable = {-1};
+        boolean[] phaseTwoCanStartNew = {false};
         ChallengeSolver solver = new ChallengeSolver(
                 List.of(TestInstances.row(0, 2), TestInstances.row(1, 2)),
                 List.of(TestInstances.row(0, 2), TestInstances.row(1, 2)),
                 2, 2, 4, config, budget, RunLog.toStandardOutput(),
                 (inst, sol, b, c, out) -> {
                     phaseTwoUsable[0] = b.usableMillis();
+                    phaseTwoCanStartNew[0] = b.canStartNew();
                     return new PhaseTwo.Outcome(null, "no-op");
                 });
 
         ChallengeSolution result = solver.solve(StopWatch.createStarted());
         assertNotNull(result);
         assertTrue(phaseOneStepsBeforeCutoff.get() < 20, "phase one stopped at ceiling, not 100k iterations");
+        assertTrue(phaseTwoCanStartNew[0], "budget.canStartNew() must remain true after phase one hits its 25% cap");
         assertTrue(phaseTwoUsable[0] > 0, "phase two must still have budget after phase one hits its 25% cap");
+    }
+
+    @Test
+    void respectsShortWallClockTimeLimitThroughSolveAndLogsPhaseOne() {
+        int nOrders = 1_000;
+        int nItems = 50;
+        int nAisles = 50;
+        List<Map<Integer, Integer>> orders = new ArrayList<>(nOrders);
+        for (int o = 0; o < nOrders; o++) {
+            orders.add(TestInstances.row(o % nItems, 1, (o + 1) % nItems, 1));
+        }
+        List<Map<Integer, Integer>> aisles = new ArrayList<>(nAisles);
+        for (int a = 0; a < nAisles; a++) {
+            aisles.add(TestInstances.row(a, 50, (a + 1) % nItems, 50));
+        }
+
+        Properties properties = new Properties();
+        properties.setProperty("wave.timeLimitSeconds", "2");
+        properties.setProperty("wave.reserveSeconds", "0");
+        properties.setProperty("wave.phaseOne", "aisles");
+        properties.setProperty("wave.phaseTwo", "on");
+        properties.setProperty("wave.phaseOneIterations", "1000000");
+        properties.setProperty("wave.phaseOneStagnation", "1000000");
+        WaveConfig config = WaveConfig.fromProperties(properties);
+
+        RunBudget budget = TestInstances.budgetFromNow(config.timeLimitMillis(), config.reserveMillis());
+        ByteArrayOutputStream logBytes = new ByteArrayOutputStream();
+        RunLog log = new RunLog(new PrintStream(logBytes, true, StandardCharsets.UTF_8), "test");
+
+        boolean[] phaseTwoSawValidBudget = {false};
+        long started = System.currentTimeMillis();
+        ChallengeSolver solver = new ChallengeSolver(
+                orders, aisles, nItems, 10, 40, config, budget, log,
+                (inst, sol, b, c, out) -> {
+                    phaseTwoSawValidBudget[0] = b.canStartNew() && b.usableMillis() > 0;
+                    return new PhaseTwo.Outcome(null, "no-op");
+                });
+
+        ChallengeSolution result = solver.solve(StopWatch.createStarted());
+        long elapsed = System.currentTimeMillis() - started;
+
+        assertNotNull(result);
+        assertTrue(new SolutionEvaluator(Instance.of(orders, aisles, nItems, 10, 40)).isFeasible(result));
+        assertTrue(elapsed < 1_500, "phase one must stop around 25% of 2s (~500ms), took " + elapsed + " ms");
+        assertTrue(phaseTwoSawValidBudget[0], "budget.canStartNew() must still be true for phase two");
+        assertTrue(budget.canStartNew(), "budget.canStartNew() must remain true at end of run");
+
+        String logText = logBytes.toString(StandardCharsets.UTF_8);
+        assertTrue(logText.contains("wave.phaseOne=aisles"), logText);
+        assertTrue(logText.contains("phase_one:"), logText);
+        assertTrue(logText.contains("termination: completed"), logText);
     }
 
     @Test
