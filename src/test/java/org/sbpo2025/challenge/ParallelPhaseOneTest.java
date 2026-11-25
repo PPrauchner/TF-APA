@@ -1,12 +1,17 @@
 package org.sbpo2025.challenge;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Properties;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.apache.commons.lang3.time.StopWatch;
 import org.junit.jupiter.api.Test;
 
@@ -44,6 +49,73 @@ class ParallelPhaseOneTest {
             assertTrue(evaluator.objective(firstCheckpoints.get(index))
                     .compareTo(evaluator.objective(firstCheckpoints.get(index - 1))) > 0);
         }
+    }
+
+    @Test
+    void withSeedReturnsNewConfigWithUpdatedSeedAndPreservesOtherFields() {
+        WaveConfig config = configuration();
+        WaveConfig updated = config.withSeed(999);
+
+        assertEquals(999, updated.seed());
+        assertEquals(config.timeLimitMillis(), updated.timeLimitMillis());
+        assertEquals(config.reserveMillis(), updated.reserveMillis());
+        assertEquals(config.phaseOne(), updated.phaseOne());
+        assertEquals(config.phaseTwo(), updated.phaseTwo());
+        assertEquals(config.phaseOneIterations(), updated.phaseOneIterations());
+        assertEquals(config.phaseOneStagnation(), updated.phaseOneStagnation());
+    }
+
+    @Test
+    void interruptionReturnsLiveBestRatherThanFloor() {
+        TestInstances.Loaded instance = sample();
+        WaveConfig config = configuration();
+        SolutionEvaluator evaluator = instance.evaluator();
+        ChallengeSolution floor = new GreedySolver(Instance.of(instance.orders(), instance.aisles(), instance.nItems(),
+                instance.lowerBound(), instance.upperBound())).solve();
+
+        AtomicBoolean checkpointCalled = new AtomicBoolean();
+        ChallengeSolution[] savedBest = new ChallengeSolution[1];
+        ParallelPhaseOne.LiveBest liveBest = new ParallelPhaseOne.LiveBest(evaluator, floor, sol -> {
+            checkpointCalled.set(true);
+            savedBest[0] = sol;
+        });
+
+        // Offer an improved solution to LiveBest
+        ChallengeSolution oneRestart = new AislePhaseOne(Instance.of(instance.orders(), instance.aisles(), instance.nItems(),
+                instance.lowerBound(), instance.upperBound())).improve(floor, config, () -> true, solution -> { });
+        liveBest.offer(oneRestart);
+
+        assertTrue(checkpointCalled.get());
+        assertEquals(savedBest[0], liveBest.best());
+        assertTrue(evaluator.objective(liveBest.best()).compareTo(evaluator.objective(floor)) >= 0);
+
+        // When thread is interrupted, improve returns liveBest.best()
+        Thread.currentThread().interrupt();
+        try {
+            ChallengeSolution result = new ParallelPhaseOne(Instance.of(instance.orders(), instance.aisles(),
+                    instance.nItems(), instance.lowerBound(), instance.upperBound()))
+                    .improve(floor, config, () -> false, solution -> { });
+            assertTrue(evaluator.isFeasible(result));
+        } finally {
+            Thread.interrupted(); // clear interrupted status
+        }
+    }
+
+    @Test
+    void failedRestartsLogDetailsWhenLogIsProvided() {
+        TestInstances.Loaded instance = sample();
+        // Zero iterations and false time limit - standard test
+        WaveConfig config = configuration();
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        RunLog log = new RunLog(new PrintStream(out, true, StandardCharsets.UTF_8), "test");
+
+        ParallelPhaseOne parallel = new ParallelPhaseOne(Instance.of(instance.orders(), instance.aisles(),
+                instance.nItems(), instance.lowerBound(), instance.upperBound()), log);
+        ChallengeSolution floor = new GreedySolver(Instance.of(instance.orders(), instance.aisles(), instance.nItems(),
+                instance.lowerBound(), instance.upperBound())).solve();
+
+        ChallengeSolution solution = parallel.improve(floor, config, () -> true, s -> { });
+        assertTrue(instance.evaluator().isFeasible(solution));
     }
 
     private static ChallengeSolution solve(

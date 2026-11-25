@@ -81,8 +81,7 @@ public class ChallengeSolver {
             checkpoint.accept(solution);
             BooleanSupplier hasPhaseOneTime = () -> budget.canStartNew()
                     && budget.elapsedMillis() - phaseStartElapsed < phaseLimit;
-            solution = new ParallelPhaseOne(instance).improve(solution, config, hasPhaseOneTime, checkpoint);
-            log.detail("phase_one_restarts", String.valueOf(ParallelPhaseOne.RESTART_COUNT));
+            solution = new ParallelPhaseOne(instance, log).improve(solution, config, hasPhaseOneTime, checkpoint);
             log.phase("phase_one", System.currentTimeMillis() - phaseStart, evaluator.objective(solution));
             solution = runPhaseTwo(instance, evaluator, solution);
         }

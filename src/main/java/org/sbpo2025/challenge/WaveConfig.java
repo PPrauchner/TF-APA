@@ -25,6 +25,12 @@ public record WaveConfig(long timeLimitMillis, long reserveMillis, long seed, Ph
         this(timeLimitMillis, reserveMillis, seed, phaseOne, phaseTwo, DEFAULT_ITERATIONS, DEFAULT_STAGNATION);
     }
 
+    /** Returns a copy with the given seed, keeping all other fields unchanged. */
+    public WaveConfig withSeed(long newSeed) {
+        return new WaveConfig(timeLimitMillis, reserveMillis, newSeed, phaseOne, phaseTwo,
+                phaseOneIterations, phaseOneStagnation);
+    }
+
     /** Seed used when {@code wave.seed} is not set. */
     public static final long DEFAULT_SEED = 20250601L;
 

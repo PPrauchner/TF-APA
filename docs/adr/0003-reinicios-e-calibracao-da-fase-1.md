@@ -14,7 +14,7 @@ A rodada usou as 20 instâncias de `a` e as três maiores de `b` e `x`, a mesma 
 | 500 | 19,342590 | 3346,202564 |
 | 1.000 | 19,342590 | 3346,202564 |
 
-O limiar escolhido é **500**. Ele atinge exatamente o resultado de 1.000 tentativas sem melhora e supera 250, evitando executar a metade final que não alterou a rodada. O custo computacional ficou concentrado justamente nas maiores instâncias de `b` e de `x` (com até 68 mil pedidos e 54 mil itens), que são as que validam a escolha para o orçamento da banca: a estagnação em 500 iterações economiza tempo crítico nessas instâncias grandes sem nenhuma perda de qualidade em relação a 1.000 iterações.
+O limiar escolhido é **500 iterações**. Ele atinge exatamente o resultado de 1.000 tentativas sem melhora (soma normalizada 19,342590 e soma bruta 3346,202564) e supera 250 (19,327232 e 3344,402564). Iterações consecutivas além de 500 sem melhora são redundantes na amostra avaliada, pois não produzem melhora objetiva adicional.
 
 O teto escolhido é **1.000 iterações** por reinício, porque é a maior configuração medida e já contém o limiar escolhido.
 
