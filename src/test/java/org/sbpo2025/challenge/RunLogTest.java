@@ -83,7 +83,7 @@ class RunLogTest {
     }
 
     @Test
-    void phaseTwoCutByTheSpentBudgetEndsAsBudgetExhausted() {
+    void phaseTwoStoppingAtItsOwnDeadlineEndsAsBudgetExhausted() {
         List<Map<Integer, Integer>> orders = TestInstances.rows(TestInstances.row(0, 2), TestInstances.row(1, 3));
         List<Map<Integer, Integer>> aisles = TestInstances.rows(TestInstances.row(0, 2), TestInstances.row(1, 5));
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -99,14 +99,18 @@ class RunLogTest {
 
         ChallengeSolution solution = new ChallengeSolver(
                         orders, aisles, 2, 2, 5, config, budget, log,
-                        // phase two working until its deadline, leaving no budget behind it
+                        // Phase two takes the whole usable budget as its deadline and stops
+                        // one safety margin short of it, which is the moment to catch: the budget
+                        // is not spent yet, and the work was still cut by the clock.
                         (instance, start, runBudget, waveConfig, candidates) -> {
-                            clock.set(config.timeLimitMillis());
+                            clock.set(config.timeLimitMillis() - config.reserveMillis()
+                                    - DinkelbachSolver.SAFETY_MILLIS);
                             return new PhaseTwo.Outcome(null, "deadline");
                         })
                 .solve(StopWatch.createStarted());
 
         assertNotNull(solution);
+        assertTrue(budget.canStartNew(), "the budget still has the safety margin left over");
         String text = logOf(bytes);
         assertTrue(text.contains("phase_two:"), text);
         assertTrue(text.contains("termination: budget_exhausted"), text);

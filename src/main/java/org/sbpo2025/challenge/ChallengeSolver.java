@@ -136,9 +136,9 @@ public class ChallengeSolver {
         } catch (Throwable t) {
             status = best.verdict() + " (failed: " + t + ")";
         }
-        // Phase two stops at the deadline it took from the budget, so asking here is asking at
-        // the point it gave up: a spent budget means the work was cut, not that it finished.
-        termination.checkBudget();
+        // Phase two takes the whole usable budget as its deadline and stops one safety margin
+        // before it, so what is left here is what tells a deadline from an early finish.
+        termination.recordIfBudgetSpent(DinkelbachSolver.SAFETY_MILLIS);
         log.detail("phase_two_status", status);
         log.phase("phase_two", System.currentTimeMillis() - phaseStart, evaluator.objective(best.solution));
         return best.solution;
@@ -146,8 +146,8 @@ public class ChallengeSolver {
 
     /**
      * Why the run ended. Every step asks here before starting or continuing work, and phase
-     * two asks again where it gives up, so a step held back or cut short by the spent budget
-     * is recorded where the cut happens, and not guessed once all the work is already done.
+     * two reports what the budget had left where it gave up, so a step held back or cut short
+     * by the budget is recorded where the cut happens, and not guessed once the work is done.
      */
     private static final class Termination {
         private final RunBudget budget;
@@ -170,6 +170,20 @@ public class ChallengeSolver {
             }
             cutByBudget = true;
             return false;
+        }
+
+        /**
+         * Records the cut when the budget has no more than {@code slackMillis} left: the state a
+         * step that gave up at its own deadline leaves behind. {@link DinkelbachSolver} stops a
+         * safety margin before the deadline it took from the budget, so {@link #checkBudget()}
+         * would still answer true there and a run cut by time would call itself completed.
+         *
+         * @param slackMillis budget a step may leave behind and still count as cut short
+         */
+        void recordIfBudgetSpent(long slackMillis) {
+            if (budget.usableMillis() <= slackMillis) {
+                cutByBudget = true;
+            }
         }
 
         /** @return {@code budget_exhausted} if the budget held a step back, else {@code completed} */
