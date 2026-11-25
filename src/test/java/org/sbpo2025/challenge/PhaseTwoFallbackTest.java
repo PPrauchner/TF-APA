@@ -36,7 +36,8 @@ class PhaseTwoFallbackTest {
     private final List<ChallengeSolution> checkpoints = new ArrayList<>();
 
     private ChallengeSolution solve(WaveConfig.PhaseTwo mode, PhaseTwo phaseTwo) {
-        WaveConfig config = new WaveConfig(60_000, 5_000, WaveConfig.DEFAULT_SEED, WaveConfig.PhaseOne.AISLES, mode);
+        WaveConfig config = new WaveConfig(
+                60_000, 5_000, WaveConfig.DEFAULT_SEED, WaveConfig.PhaseOne.AISLES, mode, 0, 0);
         RunLog log = new RunLog(new PrintStream(logBytes, true, StandardCharsets.UTF_8), "test");
         ChallengeSolver solver = new ChallengeSolver(
                 ORDERS, AISLES, 2, 1, 3, config, TestInstances.budgetFromNow(60_000, 5_000), log, phaseTwo);
