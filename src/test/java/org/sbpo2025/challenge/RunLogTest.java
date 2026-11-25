@@ -52,7 +52,31 @@ class RunLogTest {
 
         assertNotNull(solution, "the greedy floor is always written, even with no usable budget");
         String text = logOf(bytes);
-        assertTrue(text.contains("phase_one:"), text);
+        assertTrue(text.contains("greedy_floor:"), text);
         assertTrue(text.contains("termination: budget_exhausted"), text);
+    }
+
+    @Test
+    void floorAndPhaseOneAreLoggedUnderTheirOwnNamesAndTheRunCompletes() {
+        List<Map<Integer, Integer>> orders = TestInstances.rows(TestInstances.row(0, 2), TestInstances.row(1, 3));
+        List<Map<Integer, Integer>> aisles = TestInstances.rows(TestInstances.row(0, 2), TestInstances.row(1, 5));
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        WaveConfig config = WaveConfig.fromProperties(new Properties());
+        RunBudget budget = TestInstances.budgetFromNow(config.timeLimitMillis(), config.reserveMillis());
+        RunLog log = new RunLog(new PrintStream(bytes, true, StandardCharsets.UTF_8), "abc1234");
+
+        ChallengeSolution solution = new ChallengeSolver(
+                        orders, aisles, 2, 2, 5, config, budget, log,
+                        (instance, start, runBudget, waveConfig, candidates) ->
+                                new PhaseTwo.Outcome(null, "no-op"))
+                .solve(org.apache.commons.lang3.time.StopWatch.createStarted());
+
+        assertNotNull(solution);
+        String text = logOf(bytes);
+        assertTrue(text.contains("greedy_floor:"), text);
+        assertTrue(text.contains("phase_one:"), text);
+        assertTrue(text.indexOf("greedy_floor:") < text.indexOf("phase_one:"),
+                "the greedy floor is logged before phase one, under its own name: " + text);
+        assertTrue(text.contains("termination: completed"), text);
     }
 }
