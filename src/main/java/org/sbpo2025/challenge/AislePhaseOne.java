@@ -1,14 +1,13 @@
 package org.sbpo2025.challenge;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.List;
 import java.util.Set;
 import java.util.SplittableRandom;
 import java.util.TreeSet;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.IntBinaryOperator;
 
 /**
  * Searches the add, remove, and swap neighborhood of a wave's visited aisles. For each
@@ -71,27 +70,12 @@ final class AislePhaseOne {
         ChallengeSolution best = floor;
         Fraction bestValue = evaluator.objective(best);
 
-        boolean[] inAisles = new boolean[instance.aisleCount];
-        int[] activeAisles = new int[instance.aisleCount];
-        int[] inactiveAisles = new int[instance.aisleCount];
-        int activeCount = 0;
-        int inactiveCount = 0;
-        for (int aisle : best.aisles()) {
-            inAisles[aisle] = true;
-        }
-        for (int aisle = 0; aisle < instance.aisleCount; aisle++) {
-            if (inAisles[aisle]) {
-                activeAisles[activeCount++] = aisle;
-            } else {
-                inactiveAisles[inactiveCount++] = aisle;
-            }
-        }
-
-        long[] workStock = new long[instance.itemCount];
-        long workStockTotal = rebuildStock(inAisles, workStock);
+        SearchState state = new SearchState(instance.aisleCount, instance.itemCount);
+        rebuildState(state, best.aisles());
 
         int[] bestOrders = sortedOrderArray(best.orders());
-        Scratch scratch = new Scratch(instance.itemCount, instance.orderCount);
+        Scratch scratch = new Scratch(instance.itemCount, instance.orderCount, instance.aisleCount);
+        int[] applicableMoves = new int[3];
 
         long stale = 0;
         for (long iteration = 0;
@@ -99,95 +83,97 @@ final class AislePhaseOne {
                         && stale < config.phaseOneStagnation()
                         && hasTime.getAsBoolean();
                 iteration++) {
+            int moveChoices = 0;
+            if (state.inactiveCount > 0) {
+                applicableMoves[moveChoices++] = 0;
+            }
+            if (state.activeCount > 1) {
+                applicableMoves[moveChoices++] = 1;
+            }
+            if (state.activeCount > 0 && state.inactiveCount > 0) {
+                applicableMoves[moveChoices++] = 2;
+            }
+            if (moveChoices == 0) {
+                break;
+            }
+
             stale++;
-            int move = random.nextInt(3);
+            int move = moveChoices == 1 ? applicableMoves[0] : applicableMoves[random.nextInt(moveChoices)];
             int removeAisle = -1;
             int addAisle = -1;
             if (move == 0) {
-                if (inactiveCount == 0) {
-                    continue;
-                }
-                addAisle = inactiveAisles[random.nextInt(inactiveCount)];
+                addAisle = state.inactiveAisles[random.nextInt(state.inactiveCount)];
             } else if (move == 1) {
-                if (activeCount <= 1) {
-                    continue;
-                }
-                removeAisle = activeAisles[random.nextInt(activeCount)];
+                removeAisle = state.activeAisles[random.nextInt(state.activeCount)];
             } else {
-                if (activeCount == 0 || inactiveCount == 0) {
-                    continue;
-                }
-                removeAisle = activeAisles[random.nextInt(activeCount)];
-                addAisle = inactiveAisles[random.nextInt(inactiveCount)];
+                removeAisle = state.activeAisles[random.nextInt(state.activeCount)];
+                addAisle = state.inactiveAisles[random.nextInt(state.inactiveCount)];
             }
 
             if (removeAisle >= 0) {
-                workStockTotal += adjustStock(workStock, removeAisle, -1);
-                inAisles[removeAisle] = false;
+                state.workStockTotal += adjustStock(state.workStock, removeAisle, -1);
+                state.inAisles[removeAisle] = false;
             }
             if (addAisle >= 0) {
-                workStockTotal += adjustStock(workStock, addAisle, 1);
-                inAisles[addAisle] = true;
+                state.workStockTotal += adjustStock(state.workStock, addAisle, 1);
+                state.inAisles[addAisle] = true;
             }
-            int candidateAisleCount = activeCount + (addAisle >= 0 ? 1 : 0) - (removeAisle >= 0 ? 1 : 0);
+            int candidateAisleCount = state.activeCount + (addAisle >= 0 ? 1 : 0) - (removeAisle >= 0 ? 1 : 0);
 
-            long maxPossibleUnits = Math.min(instance.waveUpperBound, workStockTotal);
-            if (maxPossibleUnits < instance.waveLowerBound
-                    || maxPossibleUnits == 0
-                    || new Fraction(maxPossibleUnits, candidateAisleCount).compareTo(bestValue) <= 0) {
-                revertMove(workStock, inAisles, removeAisle, addAisle);
-                workStockTotal = sumDeltaRevert(workStockTotal, removeAisle, addAisle);
-                continue;
-            }
-
-            long pickedUnits = solveKnapsackWithRepair(workStock, bestOrders, scratch);
-            if (pickedUnits < 0) {
-                revertMove(workStock, inAisles, removeAisle, addAisle);
-                workStockTotal = sumDeltaRevert(workStockTotal, removeAisle, addAisle);
-                continue;
-            }
-
-            Set<Integer> prunedAisles = pruneUnusedAisles(inAisles, workStock, scratch);
-            Fraction candidateValue = new Fraction(pickedUnits, prunedAisles.size());
-            if (candidateValue.compareTo(bestValue) <= 0) {
-                revertMove(workStock, inAisles, removeAisle, addAisle);
-                workStockTotal = sumDeltaRevert(workStockTotal, removeAisle, addAisle);
-                continue;
-            }
-
-            Set<Integer> pickedOrderSet = new TreeSet<>();
-            for (int i = 0; i < scratch.bestPickedCount; i++) {
-                pickedOrderSet.add(scratch.bestPicked[i]);
-            }
-            ChallengeSolution candidate = new ChallengeSolution(pickedOrderSet, prunedAisles);
-            if (!evaluator.isFeasible(candidate)) {
-                revertMove(workStock, inAisles, removeAisle, addAisle);
-                workStockTotal = sumDeltaRevert(workStockTotal, removeAisle, addAisle);
+            ChallengeSolution candidate = evaluateCandidate(
+                    state, candidateAisleCount, bestOrders, bestValue, evaluator, scratch);
+            if (candidate == null) {
+                revertMove(state, removeAisle, addAisle);
                 continue;
             }
 
             best = candidate;
-            bestValue = candidateValue;
+            bestValue = evaluator.objective(candidate);
             bestOrders = Arrays.copyOf(scratch.bestPicked, scratch.bestPickedCount);
-            Arrays.fill(inAisles, false);
-            for (int aisle : prunedAisles) {
-                inAisles[aisle] = true;
-            }
-            activeCount = 0;
-            inactiveCount = 0;
-            for (int aisle = 0; aisle < instance.aisleCount; aisle++) {
-                if (inAisles[aisle]) {
-                    activeAisles[activeCount++] = aisle;
-                } else {
-                    inactiveAisles[inactiveCount++] = aisle;
-                }
-            }
-            Arrays.fill(workStock, 0);
-            workStockTotal = rebuildStock(inAisles, workStock);
+            rebuildState(state, candidate.aisles());
             checkpoint.accept(best);
             stale = 0;
         }
         return best;
+    }
+
+    private ChallengeSolution evaluateCandidate(
+            SearchState state,
+            int candidateAisleCount,
+            int[] bestOrders,
+            Fraction bestValue,
+            SolutionEvaluator evaluator,
+            Scratch scratch) {
+        long maxPossibleUnits = Math.min(instance.waveUpperBound, state.workStockTotal);
+        if (maxPossibleUnits < instance.waveLowerBound
+                || maxPossibleUnits == 0
+                || new Fraction(maxPossibleUnits, candidateAisleCount).compareTo(bestValue) <= 0) {
+            return null;
+        }
+
+        long pickedUnits = solveKnapsackWithRepair(state.workStock, bestOrders, scratch);
+        if (pickedUnits < 0) {
+            return null;
+        }
+
+        int keptAisleCount = pruneUnusedAisles(state.inAisles, state.workStock, scratch);
+        Fraction candidateValue = new Fraction(pickedUnits, keptAisleCount);
+        if (candidateValue.compareTo(bestValue) <= 0) {
+            return null;
+        }
+
+        Set<Integer> prunedAisles = new TreeSet<>();
+        for (int aisle = 0; aisle < instance.aisleCount; aisle++) {
+            if (scratch.keptAisle[aisle]) {
+                prunedAisles.add(aisle);
+            }
+        }
+        Set<Integer> pickedOrderSet = new TreeSet<>();
+        for (int i = 0; i < scratch.bestPickedCount; i++) {
+            pickedOrderSet.add(scratch.bestPicked[i]);
+        }
+        ChallengeSolution candidate = new ChallengeSolution(pickedOrderSet, prunedAisles);
+        return evaluator.isFeasible(candidate) ? candidate : null;
     }
 
     /**
@@ -214,11 +200,11 @@ final class AislePhaseOne {
 
         // Pass 3: on manageable feasible subsets, score by scarcity efficiency and apply 1-drop repair.
         if (feasibleCount <= DETAILED_REPAIR_FEASIBLE_LIMIT) {
-            int effCount = sortByEfficiency(stock, feasibleCount, scratch);
+            sortByEfficiency(stock, feasibleCount, scratch);
             bestUnits = tryGreedyAndRepairPass(
-                    stock, scratch.efficiencyOrders, effCount, scratch, bestUnits, false);
+                    stock, scratch.efficiencyOrders, feasibleCount, scratch, bestUnits, false);
             if (scratch.bestPickedCount > 0) {
-                bestUnits = tryOneDropRefillRepair(stock, effCount, scratch, bestUnits);
+                bestUnits = tryOneDropRefillRepair(stock, feasibleCount, scratch, bestUnits);
             }
         }
 
@@ -252,7 +238,7 @@ final class AislePhaseOne {
                 units += instance.orderUnits[order];
             }
         }
-        units = fillFromCandidates(stock, scratch.feasibleOrders, feasibleCount, scratch, units);
+        units = fillFromCandidates(stock, scratch.feasibleOrders, feasibleCount, scratch, units, -1);
         if (isWaveFeasible(scratch.workPickedCount, units) && units > bestUnits) {
             scratch.saveBest();
             return units;
@@ -268,7 +254,7 @@ final class AislePhaseOne {
             long bestUnits,
             boolean attemptDropRepair) {
         scratch.resetWork();
-        long units = fillFromCandidates(stock, candidates, candidateCount, scratch, 0);
+        long units = fillFromCandidates(stock, candidates, candidateCount, scratch, 0, -1);
         if (isWaveFeasible(scratch.workPickedCount, units)) {
             if (units > bestUnits) {
                 scratch.saveBest();
@@ -280,35 +266,9 @@ final class AislePhaseOne {
             return bestUnits;
         }
         // Repair a wave below waveLowerBound by dropping one blocking order at a time and refilling.
-        int[] baseOrders = Arrays.copyOf(scratch.workPicked, scratch.workPickedCount);
-        int attempts = Math.min(baseOrders.length, MAX_LB_REPAIR_ATTEMPTS);
-        for (int dropIdx = 0; dropIdx < attempts; dropIdx++) {
-            int dropped = baseOrders[dropIdx];
-            scratch.resetWork();
-            long repairedUnits = 0;
-            for (int order : baseOrders) {
-                if (order != dropped) {
-                    addOrder(order, scratch);
-                    repairedUnits += instance.orderUnits[order];
-                }
-            }
-            for (int i = 0; i < candidateCount; i++) {
-                int order = candidates[i];
-                if (order == dropped || scratch.inWorkPicked[order]) {
-                    continue;
-                }
-                if (repairedUnits + instance.orderUnits[order] <= instance.waveUpperBound
-                        && fits(order, stock, scratch.used)) {
-                    addOrder(order, scratch);
-                    repairedUnits += instance.orderUnits[order];
-                }
-            }
-            if (isWaveFeasible(scratch.workPickedCount, repairedUnits) && repairedUnits > bestUnits) {
-                scratch.saveBest();
-                bestUnits = repairedUnits;
-            }
-        }
-        return bestUnits;
+        return repairByDroppingOne(
+                stock, scratch.workPicked, scratch.workPickedCount, MAX_LB_REPAIR_ATTEMPTS,
+                candidates, candidateCount, scratch, bestUnits);
     }
 
     private long tryOneDropRefillRepair(
@@ -316,27 +276,34 @@ final class AislePhaseOne {
         if (bestUnits == instance.waveUpperBound) {
             return bestUnits;
         }
-        int[] snapshot = Arrays.copyOf(scratch.bestPicked, scratch.bestPickedCount);
-        for (int dropped : snapshot) {
+        return repairByDroppingOne(
+                stock, scratch.bestPicked, scratch.bestPickedCount, scratch.bestPickedCount,
+                scratch.efficiencyOrders, candidateCount, scratch, bestUnits);
+    }
+
+    private long repairByDroppingOne(
+            long[] stock,
+            int[] baseSource,
+            int baseCount,
+            int maxAttempts,
+            int[] candidates,
+            int candidateCount,
+            Scratch scratch,
+            long bestUnits) {
+        System.arraycopy(baseSource, 0, scratch.repairBase, 0, baseCount);
+        int attempts = Math.min(baseCount, maxAttempts);
+        for (int dropIdx = 0; dropIdx < attempts; dropIdx++) {
+            int dropped = scratch.repairBase[dropIdx];
             scratch.resetWork();
             long units = 0;
-            for (int order : snapshot) {
+            for (int i = 0; i < baseCount; i++) {
+                int order = scratch.repairBase[i];
                 if (order != dropped) {
                     addOrder(order, scratch);
                     units += instance.orderUnits[order];
                 }
             }
-            for (int i = 0; i < candidateCount; i++) {
-                int order = scratch.efficiencyOrders[i];
-                if (order == dropped || scratch.inWorkPicked[order]) {
-                    continue;
-                }
-                if (units + instance.orderUnits[order] <= instance.waveUpperBound
-                        && fits(order, stock, scratch.used)) {
-                    addOrder(order, scratch);
-                    units += instance.orderUnits[order];
-                }
-            }
+            units = fillFromCandidates(stock, candidates, candidateCount, scratch, units, dropped);
             if (isWaveFeasible(scratch.workPickedCount, units) && units > bestUnits) {
                 scratch.saveBest();
                 bestUnits = units;
@@ -346,10 +313,10 @@ final class AislePhaseOne {
     }
 
     private long fillFromCandidates(
-            long[] stock, int[] candidates, int candidateCount, Scratch scratch, long units) {
+            long[] stock, int[] candidates, int candidateCount, Scratch scratch, long units, int excludedOrder) {
         for (int i = 0; i < candidateCount; i++) {
             int order = candidates[i];
-            if (scratch.inWorkPicked[order]) {
+            if (order == excludedOrder || scratch.inWorkPicked[order]) {
                 continue;
             }
             long orderUnits = instance.orderUnits[order];
@@ -361,38 +328,40 @@ final class AislePhaseOne {
         return units;
     }
 
-    private int sortByEfficiency(long[] stock, int feasibleCount, Scratch scratch) {
-        Integer[] boxed = new Integer[feasibleCount];
+    private void sortByEfficiency(long[] stock, int feasibleCount, Scratch scratch) {
         for (int i = 0; i < feasibleCount; i++) {
             int order = scratch.feasibleOrders[i];
-            boxed[i] = order;
+            scratch.efficiencyOrders[i] = order;
             double weight = 0.0;
             for (int k = instance.orderStart[order]; k < instance.orderStart[order + 1]; k++) {
                 weight += (double) instance.orderQuantity[k] / stock[instance.orderItem[k]];
             }
             scratch.efficiencyScore[order] = weight > 0.0 ? instance.orderUnits[order] / weight : 0.0;
         }
-        Arrays.sort(boxed, (a, b) -> {
+        mergeSort(scratch.efficiencyOrders, scratch.sortTemp, 0, feasibleCount, (a, b) -> {
             int cmp = Double.compare(scratch.efficiencyScore[b], scratch.efficiencyScore[a]);
             return cmp != 0 ? cmp : Integer.compare(a, b);
         });
-        for (int i = 0; i < feasibleCount; i++) {
-            scratch.efficiencyOrders[i] = boxed[i];
-        }
-        return feasibleCount;
     }
 
-    /** Removes redundant aisles, smallest stock first, while keeping at least one aisle. */
-    private Set<Integer> pruneUnusedAisles(boolean[] inAisles, long[] stock, Scratch scratch) {
+    /**
+     * Removes redundant aisles, smallest stock first, while keeping at least one aisle.
+     *
+     * @return the number of retained aisles (marked {@code true} in {@code scratch.keptAisle})
+     */
+    private int pruneUnusedAisles(boolean[] inAisles, long[] stock, Scratch scratch) {
         long[] spare = scratch.spare;
-        List<Integer> active = new ArrayList<>();
+        int activeCount = 0;
         for (int aisle = 0; aisle < instance.aisleCount; aisle++) {
             if (inAisles[aisle]) {
-                active.add(aisle);
+                scratch.pruneAisles[activeCount++] = aisle;
+                scratch.keptAisle[aisle] = true;
                 for (int k = instance.aisleStart[aisle]; k < instance.aisleStart[aisle + 1]; k++) {
                     int item = instance.aisleItem[k];
                     spare[item] = stock[item];
                 }
+            } else {
+                scratch.keptAisle[aisle] = false;
             }
         }
         for (int i = 0; i < scratch.bestPickedCount; i++) {
@@ -402,28 +371,32 @@ final class AislePhaseOne {
             }
         }
 
-        active.sort((a, b) -> {
+        mergeSort(scratch.pruneAisles, scratch.sortTemp, 0, activeCount, (a, b) -> {
             int cmp = Long.compare(aisleTotalUnits[a], aisleTotalUnits[b]);
             return cmp != 0 ? cmp : Integer.compare(a, b);
         });
-        Set<Integer> kept = new TreeSet<>(active);
-        for (int aisle : active) {
-            if (kept.size() == 1) {
+
+        int keptCount = activeCount;
+        for (int i = 0; i < activeCount; i++) {
+            if (keptCount == 1) {
                 break;
             }
+            int aisle = scratch.pruneAisles[i];
             if (canRemoveAisle(aisle, spare)) {
                 for (int k = instance.aisleStart[aisle]; k < instance.aisleStart[aisle + 1]; k++) {
                     spare[instance.aisleItem[k]] -= instance.aisleQuantity[k];
                 }
-                kept.remove(aisle);
+                scratch.keptAisle[aisle] = false;
+                keptCount--;
             }
         }
-        for (int aisle : active) {
+        for (int i = 0; i < activeCount; i++) {
+            int aisle = scratch.pruneAisles[i];
             for (int k = instance.aisleStart[aisle]; k < instance.aisleStart[aisle + 1]; k++) {
                 spare[instance.aisleItem[k]] = 0;
             }
         }
-        return kept;
+        return keptCount;
     }
 
     private boolean canRemoveAisle(int aisle, long[] spare) {
@@ -480,36 +453,60 @@ final class AislePhaseOne {
         return delta;
     }
 
-    private void revertMove(long[] stock, boolean[] inAisles, int removeAisle, int addAisle) {
+    private void revertMove(SearchState state, int removeAisle, int addAisle) {
         if (addAisle >= 0) {
-            adjustStock(stock, addAisle, -1);
-            inAisles[addAisle] = false;
+            state.workStockTotal += adjustStock(state.workStock, addAisle, -1);
+            state.inAisles[addAisle] = false;
         }
         if (removeAisle >= 0) {
-            adjustStock(stock, removeAisle, 1);
-            inAisles[removeAisle] = true;
+            state.workStockTotal += adjustStock(state.workStock, removeAisle, 1);
+            state.inAisles[removeAisle] = true;
         }
     }
 
-    private long sumDeltaRevert(long currentTotal, int removeAisle, int addAisle) {
-        long total = currentTotal;
-        if (addAisle >= 0) {
-            total -= aisleTotalUnits[addAisle];
+    private void rebuildState(SearchState state, Set<Integer> selectedAisles) {
+        Arrays.fill(state.inAisles, false);
+        for (int aisle : selectedAisles) {
+            state.inAisles[aisle] = true;
         }
-        if (removeAisle >= 0) {
-            total += aisleTotalUnits[removeAisle];
-        }
-        return total;
-    }
-
-    private long rebuildStock(boolean[] inAisles, long[] stock) {
-        long total = 0;
+        state.activeCount = 0;
+        state.inactiveCount = 0;
+        Arrays.fill(state.workStock, 0);
+        state.workStockTotal = 0;
         for (int aisle = 0; aisle < instance.aisleCount; aisle++) {
-            if (inAisles[aisle]) {
-                total += adjustStock(stock, aisle, 1);
+            if (state.inAisles[aisle]) {
+                state.activeAisles[state.activeCount++] = aisle;
+                state.workStockTotal += adjustStock(state.workStock, aisle, 1);
+            } else {
+                state.inactiveAisles[state.inactiveCount++] = aisle;
             }
         }
-        return total;
+    }
+
+    private static void mergeSort(int[] arr, int[] temp, int left, int right, IntBinaryOperator comparator) {
+        if (right - left <= 1) {
+            return;
+        }
+        int mid = (left + right) >>> 1;
+        mergeSort(arr, temp, left, mid, comparator);
+        mergeSort(arr, temp, mid, right, comparator);
+        System.arraycopy(arr, left, temp, left, right - left);
+        int i = left;
+        int j = mid;
+        int k = left;
+        while (i < mid && j < right) {
+            if (comparator.applyAsInt(temp[i], temp[j]) <= 0) {
+                arr[k++] = temp[i++];
+            } else {
+                arr[k++] = temp[j++];
+            }
+        }
+        while (i < mid) {
+            arr[k++] = temp[i++];
+        }
+        while (j < right) {
+            arr[k++] = temp[j++];
+        }
     }
 
     private int[] sortOrders(Comparator<Integer> comparator) {
@@ -534,6 +531,24 @@ final class AislePhaseOne {
         return arr;
     }
 
+    /** Active/inactive aisle partition and cumulative stock vector of the current incumbent. */
+    private static final class SearchState {
+        final boolean[] inAisles;
+        final int[] activeAisles;
+        final int[] inactiveAisles;
+        final long[] workStock;
+        int activeCount;
+        int inactiveCount;
+        long workStockTotal;
+
+        SearchState(int aisleCount, int itemCount) {
+            this.inAisles = new boolean[aisleCount];
+            this.activeAisles = new int[aisleCount];
+            this.inactiveAisles = new int[aisleCount];
+            this.workStock = new long[itemCount];
+        }
+    }
+
     /** Pre-allocated buffers reused across iterations to avoid per-iteration allocations. */
     private static final class Scratch {
         final long[] used;
@@ -544,6 +559,10 @@ final class AislePhaseOne {
         final int[] feasibleOrders;
         final int[] efficiencyOrders;
         final double[] efficiencyScore;
+        final int[] repairBase;
+        final int[] sortTemp;
+        final int[] pruneAisles;
+        final boolean[] keptAisle;
 
         final boolean[] inWorkPicked;
         final int[] workPicked;
@@ -552,13 +571,17 @@ final class AislePhaseOne {
         final int[] bestPicked;
         int bestPickedCount;
 
-        Scratch(int itemCount, int orderCount) {
+        Scratch(int itemCount, int orderCount, int aisleCount) {
             this.used = new long[itemCount];
             this.spare = new long[itemCount];
             this.touchedItems = new int[itemCount];
             this.feasibleOrders = new int[orderCount];
             this.efficiencyOrders = new int[orderCount];
             this.efficiencyScore = new double[orderCount];
+            this.repairBase = new int[orderCount];
+            this.sortTemp = new int[Math.max(orderCount, aisleCount)];
+            this.pruneAisles = new int[aisleCount];
+            this.keptAisle = new boolean[aisleCount];
             this.inWorkPicked = new boolean[orderCount];
             this.workPicked = new int[orderCount];
             this.bestPicked = new int[orderCount];
