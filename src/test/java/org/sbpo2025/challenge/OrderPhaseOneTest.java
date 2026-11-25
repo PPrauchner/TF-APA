@@ -20,7 +20,7 @@ class OrderPhaseOneTest {
     @Test
     void reachesBruteForceOptimumThroughSolveAndCheckpointsEachImprovement() {
         List<ChallengeSolution> checkpoints = new ArrayList<>();
-        ChallengeSolution floor = solve("aisles", 0, new ArrayList<>());
+        ChallengeSolution floor = solve("orders", 0, 0, new ArrayList<>());
         ChallengeSolution result = solve("orders", 0, checkpoints);
 
         assertEquals(result, solve("orders", 0, new ArrayList<>()));
@@ -55,17 +55,21 @@ class OrderPhaseOneTest {
     @Test
     void exhaustedBudgetStillReturnsAndCheckpointsTheFloor() {
         List<ChallengeSolution> checkpoints = new ArrayList<>();
-        ChallengeSolution floor = solve("aisles", 0, new ArrayList<>());
+        ChallengeSolution floor = solve("orders", 0, 0, new ArrayList<>());
         assertEquals(floor, solve("orders", 585_000, checkpoints));
         assertEquals(List.of(floor), checkpoints);
     }
 
     private ChallengeSolution solve(String mode, long elapsed, List<ChallengeSolution> checkpoints) {
+        return solve(mode, elapsed, 100, checkpoints);
+    }
+
+    private ChallengeSolution solve(String mode, long elapsed, long iterations, List<ChallengeSolution> checkpoints) {
         Properties properties = new Properties();
         properties.setProperty("wave.phaseOne", mode);
         properties.setProperty("wave.phaseTwo", "off");
         properties.setProperty("wave.seed", "7");
-        properties.setProperty("wave.phaseOneIterations", "100");
+        properties.setProperty("wave.phaseOneIterations", String.valueOf(iterations));
         properties.setProperty("wave.phaseOneStagnation", "100");
         WaveConfig config = WaveConfig.fromProperties(properties);
         RunBudget budget = new RunBudget(() -> elapsed, 0, config.timeLimitMillis(), config.reserveMillis());

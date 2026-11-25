@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 public class ChallengeSolver {
@@ -78,10 +79,12 @@ public class ChallengeSolver {
         ChallengeSolution solution = new GreedySolver(instance).solve();
         if (solution != null) {
             checkpoint.accept(solution);
-            if (config.phaseOne() == WaveConfig.PhaseOne.ORDERS) {
-                solution = new OrderPhaseOne(instance).improve(solution, config,
-                        () -> budget.canStartNew() && budget.elapsedMillis() - phaseStartElapsed < phaseLimit,
-                        checkpoint);
+            BooleanSupplier hasPhaseOneTime = () -> budget.canStartNew()
+                    && budget.elapsedMillis() - phaseStartElapsed < phaseLimit;
+            if (config.phaseOne() == WaveConfig.PhaseOne.AISLES) {
+                solution = new AislePhaseOne(instance).improve(solution, config, hasPhaseOneTime, checkpoint);
+            } else if (config.phaseOne() == WaveConfig.PhaseOne.ORDERS) {
+                solution = new OrderPhaseOne(instance).improve(solution, config, hasPhaseOneTime, checkpoint);
             }
             log.phase("phase_one", System.currentTimeMillis() - phaseStart, evaluator.objective(solution));
             solution = runPhaseTwo(instance, evaluator, solution);
