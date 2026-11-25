@@ -97,7 +97,7 @@ public class ChallengeSolver {
         long phaseStart = System.currentTimeMillis();
         long phaseStartElapsed = budget.elapsedMillis();
         long phaseLimit = config.timeLimitMillis() / 4;
-        BooleanSupplier hasPhaseOneTime = () -> termination.budgetAllowsNewWork()
+        BooleanSupplier hasPhaseOneTime = () -> termination.checkBudget()
                 && budget.elapsedMillis() - phaseStartElapsed < phaseLimit;
         ChallengeSolution solution = switch (config.phaseOne()) {
             case AISLES -> new AislePhaseOne(instance).improve(floor, config, hasPhaseOneTime, checkpoint);
@@ -119,7 +119,7 @@ public class ChallengeSolver {
             log.detail("phase_two_status", "skipped: wave.phaseTwo=off");
             return current;
         }
-        if (!termination.budgetAllowsNewWork()) {
+        if (!termination.checkBudget()) {
             log.detail("phase_two_status", "skipped: budget exhausted");
             return current;
         }
@@ -136,15 +136,18 @@ public class ChallengeSolver {
         } catch (Throwable t) {
             status = best.verdict() + " (failed: " + t + ")";
         }
+        // Phase two stops at the deadline it took from the budget, so asking here is asking at
+        // the point it gave up: a spent budget means the work was cut, not that it finished.
+        termination.checkBudget();
         log.detail("phase_two_status", status);
         log.phase("phase_two", System.currentTimeMillis() - phaseStart, evaluator.objective(best.solution));
         return best.solution;
     }
 
     /**
-     * Why the run ended. Every step asks here before starting or continuing work, so a step
-     * held back by the spent budget is recorded where the cut happens, and not guessed from
-     * the budget's state once all the work is already done.
+     * Why the run ended. Every step asks here before starting or continuing work, and phase
+     * two asks again where it gives up, so a step held back or cut short by the spent budget
+     * is recorded where the cut happens, and not guessed once all the work is already done.
      */
     private static final class Termination {
         private final RunBudget budget;
@@ -155,10 +158,13 @@ public class ChallengeSolver {
         }
 
         /**
-         * @return true while there is budget to start or continue work; a false answer is
-         *         recorded as the reason the run ended
+         * Asks the budget whether work may start or go on, and records the cut when it may
+         * not. Not a pure query: a false answer is what makes the run end as
+         * {@code budget_exhausted}, so call it where the decision is taken, not to peek.
+         *
+         * @return true while there is budget outside the reserve
          */
-        boolean budgetAllowsNewWork() {
+        boolean checkBudget() {
             if (budget.canStartNew()) {
                 return true;
             }

@@ -9,6 +9,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.atomic.AtomicLong;
+import org.apache.commons.lang3.time.StopWatch;
 import org.junit.jupiter.api.Test;
 
 class RunLogTest {
@@ -48,7 +50,7 @@ class RunLogTest {
         RunLog log = new RunLog(new PrintStream(bytes, true, StandardCharsets.UTF_8), "abc1234");
 
         ChallengeSolution solution = new ChallengeSolver(orders, aisles, 2, 2, 5, config, budget, log)
-                .solve(org.apache.commons.lang3.time.StopWatch.createStarted());
+                .solve(StopWatch.createStarted());
 
         assertNotNull(solution, "the greedy floor is always written, even with no usable budget");
         String text = logOf(bytes);
@@ -69,7 +71,7 @@ class RunLogTest {
                         orders, aisles, 2, 2, 5, config, budget, log,
                         (instance, start, runBudget, waveConfig, candidates) ->
                                 new PhaseTwo.Outcome(null, "no-op"))
-                .solve(org.apache.commons.lang3.time.StopWatch.createStarted());
+                .solve(StopWatch.createStarted());
 
         assertNotNull(solution);
         String text = logOf(bytes);
@@ -78,5 +80,35 @@ class RunLogTest {
         assertTrue(text.indexOf("greedy_floor:") < text.indexOf("phase_one:"),
                 "the greedy floor is logged before phase one, under its own name: " + text);
         assertTrue(text.contains("termination: completed"), text);
+    }
+
+    @Test
+    void phaseTwoCutByTheSpentBudgetEndsAsBudgetExhausted() {
+        List<Map<Integer, Integer>> orders = TestInstances.rows(TestInstances.row(0, 2), TestInstances.row(1, 3));
+        List<Map<Integer, Integer>> aisles = TestInstances.rows(TestInstances.row(0, 2), TestInstances.row(1, 5));
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        Properties properties = new Properties();
+        properties.setProperty("wave.timeLimitSeconds", "10");
+        properties.setProperty("wave.reserveSeconds", "1");
+        properties.setProperty("wave.phaseOneIterations", "0");
+        properties.setProperty("wave.phaseOneStagnation", "0");
+        WaveConfig config = WaveConfig.fromProperties(properties);
+        AtomicLong clock = new AtomicLong(0);
+        RunBudget budget = new RunBudget(clock::get, 0, config.timeLimitMillis(), config.reserveMillis());
+        RunLog log = new RunLog(new PrintStream(bytes, true, StandardCharsets.UTF_8), "abc1234");
+
+        ChallengeSolution solution = new ChallengeSolver(
+                        orders, aisles, 2, 2, 5, config, budget, log,
+                        // phase two working until its deadline, leaving no budget behind it
+                        (instance, start, runBudget, waveConfig, candidates) -> {
+                            clock.set(config.timeLimitMillis());
+                            return new PhaseTwo.Outcome(null, "deadline");
+                        })
+                .solve(StopWatch.createStarted());
+
+        assertNotNull(solution);
+        String text = logOf(bytes);
+        assertTrue(text.contains("phase_two:"), text);
+        assertTrue(text.contains("termination: budget_exhausted"), text);
     }
 }
