@@ -64,7 +64,8 @@ public record WaveConfig(long timeLimitMillis, long reserveMillis, long seed, Ph
                 + "wave.phaseOne=" + phaseOne.name().toLowerCase(Locale.ROOT) + "\n"
                 + "wave.phaseTwo=" + phaseTwo.name().toLowerCase(Locale.ROOT) + "\n"
                 + "wave.phaseOneIterations=" + phaseOneIterations + "\n"
-                + "wave.phaseOneStagnation=" + phaseOneStagnation;
+                + "wave.phaseOneStagnation=" + phaseOneStagnation + "\n"
+                + "wave.phaseOneRestarts=" + ParallelPhaseOne.RESTART_COUNT;
     }
 
     private static long nonNegative(Properties properties, String key, long fallback) {
