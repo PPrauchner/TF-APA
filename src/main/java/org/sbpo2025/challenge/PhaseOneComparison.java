@@ -13,7 +13,8 @@ import java.util.List;
  * @param rawAisles sum of the raw objectives, for aisles
  * @param rawOrders same, for orders
  * @param verdict the decision
- * @param rawRegression true when the raw sum favours the representation the normalized sum rejected
+ * @param rawRegression true when the raw sum favours the representation the normalized sum rejected;
+ *     always false when the verdict came from the raw tie-break, since the normalized difference is then within the margin
  */
 public record PhaseOneComparison(double normalizedAisles, double normalizedOrders, double rawAisles,
                                  double rawOrders, Verdict verdict, boolean rawRegression) {

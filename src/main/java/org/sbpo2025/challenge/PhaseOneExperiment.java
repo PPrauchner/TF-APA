@@ -55,10 +55,18 @@ public final class PhaseOneExperiment {
         for (Target target : targets) {
             double aisles = objective(target.file(), WaveConfig.PhaseOne.AISLES, iterations);
             double orders = objective(target.file(), WaveConfig.PhaseOne.ORDERS, iterations);
-            rows.add(new Row(target.label(), best.get(target.label()), aisles, orders));
+            rows.add(new Row(target.label(), bestOf(best, target.label()), aisles, orders));
             System.err.println(target.label() + ": aisles " + aisles + ", orders " + orders);
         }
         return rows;
+    }
+
+    private static double bestOf(Map<String, Double> best, String label) {
+        Double value = best.get(label);
+        if (value == null) {
+            throw new IllegalArgumentException("No best known objective for instance " + label);
+        }
+        return value;
     }
 
     /**
@@ -76,7 +84,7 @@ public final class PhaseOneExperiment {
                     String.valueOf(row.orders() / row.best()))).append('\n');
         }
         csv.append(String.format(Locale.ROOT,
-                "# normalized_aisles=%s normalized_orders=%s raw_aisles=%s raw_orders=%s verdict=%s raw_regression=%s%n",
+                "# normalized_aisles=%s normalized_orders=%s raw_aisles=%s raw_orders=%s verdict=%s raw_regression=%s\n",
                 comparison.normalizedAisles(), comparison.normalizedOrders(), comparison.rawAisles(),
                 comparison.rawOrders(), comparison.verdict(), comparison.rawRegression()));
         return csv.toString();
@@ -84,8 +92,8 @@ public final class PhaseOneExperiment {
 
     public static void main(String[] args) throws IOException {
         if (args.length != 4) {
-            System.err.println("Usage: PhaseOneExperiment <datasetsFolder> <bestObjectivesCsv> <iterations> <outputCsv>");
-            return;
+            throw new IllegalArgumentException(
+                    "Usage: PhaseOneExperiment <datasetsFolder> <bestObjectivesCsv> <iterations> <outputCsv>");
         }
         Path datasets = Path.of(args[0]);
         List<Target> targets = new ArrayList<>();
@@ -104,10 +112,13 @@ public final class PhaseOneExperiment {
         return new Target(dataset + "/" + name, datasets.resolve(dataset).resolve(name));
     }
 
-    private static Map<String, Double> readBest(Path csv) throws IOException {
+    static Map<String, Double> readBest(Path csv) throws IOException {
         Map<String, Double> best = new HashMap<>();
         List<String> lines = Files.readAllLines(csv);
         for (String line : lines.subList(1, lines.size())) {
+            if (line.isBlank()) {
+                continue;
+            }
             String[] cells = line.split(",");
             best.put(cells[0] + "/" + cells[1], Double.parseDouble(cells[2]));
         }

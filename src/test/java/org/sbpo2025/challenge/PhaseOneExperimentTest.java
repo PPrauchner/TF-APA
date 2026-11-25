@@ -1,6 +1,8 @@
 package org.sbpo2025.challenge;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -56,5 +58,37 @@ class PhaseOneExperimentTest {
         assertEquals("a/i2,10.0,9.0,5.0,0.9,0.5", lines.get(2));
         assertTrue(lines.get(3).startsWith("# normalized_aisles=1.8 normalized_orders=1.0"), lines.get(3));
         assertTrue(lines.get(3).endsWith("verdict=AISLES raw_regression=false"), lines.get(3));
+    }
+
+    @Test
+    void missingBestObjectiveNamesTheInstance() throws IOException {
+        Path instance = folder.resolve("instance_0001.txt");
+        Files.writeString(instance, TINY_INSTANCE);
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> PhaseOneExperiment.run(
+                        List.of(new PhaseOneExperiment.Target("a/instance_0001.txt", instance)), Map.of(), 10));
+
+        assertTrue(error.getMessage().contains("a/instance_0001.txt"), error.getMessage());
+    }
+
+    @Test
+    void readBestSkipsBlankLines() throws IOException {
+        Path csv = folder.resolve("best.csv");
+        Files.writeString(csv, "dataset,instance,value\na,instance_0001.txt,2.0\n\n");
+
+        assertEquals(Map.of("a/instance_0001.txt", 2.0), PhaseOneExperiment.readBest(csv));
+    }
+
+    @Test
+    void wrongArgumentsFailInsteadOfReturningQuietly() {
+        assertThrows(IllegalArgumentException.class, () -> PhaseOneExperiment.main(new String[0]));
+    }
+
+    @Test
+    void csvUsesOnlyLineFeeds() {
+        List<Row> rows = List.of(new Row("a/i1", 10, 9, 5));
+
+        assertFalse(PhaseOneExperiment.toCsv(rows, PhaseOneComparison.of(rows)).contains("\r"));
     }
 }
