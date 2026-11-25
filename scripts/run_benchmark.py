@@ -288,9 +288,15 @@ def run_one(args: argparse.Namespace, root: str, instance: str, machine: str, co
             # reaches it. Without this, it and the phase two child keep running and writing
             # to this same solution file after the runner is gone.
             kill_tree(process)
+            # This instance gets no row, so its half-written solution has to go with it:
+            # left on disk, --skip-existing would take it for a finished run.
+            discarded = os.path.isfile(solution)
+            if discarded:
+                os.remove(solution)
             log.write("--- end of solver output ---\n")
             log.write("status: interrupted\n")
             log.write("seconds: " + str(round(time.monotonic() - started, 1)) + "\n")
+            log.write("solution_discarded: " + str(discarded).lower() + "\n")
             raise
         seconds = round(time.monotonic() - started, 1)
         written = os.path.isfile(solution)
@@ -487,7 +493,8 @@ def main(argv: list[str]) -> int:
     except KeyboardInterrupt:
         interrupted = True
         print("")
-        print("interrupted: the solver in flight was killed, and this instance has no row")
+        print("interrupted: the solver in flight was killed; its instance has no row and no "
+              "solution left, so a resume runs it again")
 
     print("")
     print("runs: " + str(len(rows)) + " in " + display_path(root, csv_path))
@@ -502,8 +509,10 @@ def main(argv: list[str]) -> int:
             trouble = "no solution file" if not row["solution"] else "solution may be partial"
             print("  " + row["instance"] + " (" + row["status"] + ", " + trouble
                   + ", see " + row["log"] + ")")
-        return 1
-    return 130 if interrupted else 0
+    # An interrupted run is not a finished one, whatever the instances before it ended as.
+    if interrupted:
+        return 130
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":

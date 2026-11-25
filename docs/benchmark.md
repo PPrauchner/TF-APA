@@ -114,9 +114,12 @@ arquivo sobrado de outra rodada nunca passe por resultado desta.
 
 O runner sai com código 0 quando toda instância selecionada deixou solução e nenhuma falhou,
 1 quando alguma não deixou solução ou saiu em `failed` — listando quais, porque uma solução
-de execução `failed` pode estar parcial —, 2 em erro de uso e 130 se você interromper com
-Ctrl+C (o solver em curso, e a JVM filha dele, são mortos junto; a instância interrompida
-não gera linha no `runs.csv`).
+de execução `failed` pode estar parcial — e 2 em erro de uso.
+
+Ctrl+C sai com 130, mesmo que alguma instância anterior tenha dado problema: uma rodada
+interrompida não é uma rodada concluída. O solver em curso e a JVM filha dele são mortos
+junto, e a solução pela metade daquela instância é **descartada** — ela não gera linha no
+`runs.csv`, então uma retomada a roda de novo.
 
 ## Depois de rodar
 
