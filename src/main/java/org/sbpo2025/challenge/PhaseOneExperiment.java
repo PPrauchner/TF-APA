@@ -134,10 +134,12 @@ public final class PhaseOneExperiment {
         RunLog log = new RunLog(new PrintStream(OutputStream.nullOutputStream()), "experiment");
         ChallengeSolver solver = new ChallengeSolver(orders, aisles, itemCount, lower, upper, config, budget, log);
         ChallengeSolution solution = solver.solve(StopWatch.createStarted());
-        if (solution == null) {
+        SolutionEvaluator evaluator = new SolutionEvaluator(Instance.of(orders, aisles, itemCount, lower, upper));
+        // An infeasible solution is worth zero, as in the official checker.
+        if (solution == null || !evaluator.isFeasible(solution)) {
             return 0;
         }
-        Fraction value = new SolutionEvaluator(Instance.of(orders, aisles, itemCount, lower, upper)).objective(solution);
+        Fraction value = evaluator.objective(solution);
         return (double) value.numerator() / value.denominator();
     }
 
