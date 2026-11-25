@@ -91,4 +91,17 @@ class PhaseOneExperimentTest {
 
         assertFalse(PhaseOneExperiment.toCsv(rows, PhaseOneComparison.of(rows)).contains("\r"));
     }
+
+    @Test
+    void runsWithExplicitStagnationBudget() throws IOException {
+        Path instance = folder.resolve("instance_0001.txt");
+        Files.writeString(instance, TINY_INSTANCE);
+
+        List<Row> rows = PhaseOneExperiment.run(
+                List.of(new PhaseOneExperiment.Target("a/instance_0001.txt", instance)),
+                Map.of("a/instance_0001.txt", 2.0), 50, 10);
+
+        assertEquals(1, rows.size());
+        assertTrue(rows.get(0).aisles() > 0);
+    }
 }
