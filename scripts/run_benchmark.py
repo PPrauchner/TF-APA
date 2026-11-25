@@ -71,7 +71,7 @@ def display_path(root: str, path: str) -> str:
     return path.replace(os.sep, "/") if relative.startswith("..") else relative
 
 
-def commit_hash(root: str) -> str:
+def commit_hash(root: str, ignored: str = "") -> str:
     """Reads the commit being run, marking a dirty working tree.
 
     The runner runs inside the clone, so git is the right source here. The solver itself
@@ -79,6 +79,9 @@ def commit_hash(root: str) -> str:
 
     Args:
         root: Repository root.
+        ignored: Path, relative to the root, left out of the dirty check. The output folder
+            goes here: the first instance writes into it, and that must not turn every later
+            run of the same benchmark into `-dirty`.
 
     Returns:
         Short hash, with the `-dirty` suffix when there are uncommitted changes, or
@@ -96,8 +99,11 @@ def commit_hash(root: str) -> str:
         )
         if head.returncode != 0 or not head.stdout.strip():
             return "unknown"
+        dirty_check = ["git", "status", "--porcelain"]
+        if ignored:
+            dirty_check.extend(["--", ".", ":(exclude)" + ignored])
         status = subprocess.run(
-            ["git", "status", "--porcelain"],
+            dirty_check,
             cwd=root,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
@@ -245,6 +251,10 @@ def run_one(args: argparse.Namespace, root: str, instance: str, machine: str, co
     log_path = os.path.join(out_folder, name + ".log")
     command = solver_command(args, instance, solution)
     started_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    # A solution left by an earlier run must not pass for this one: without this, a solver
+    # that dies before writing still looks like it produced a solution.
+    if os.path.isfile(solution):
+        os.remove(solution)
 
     print("  " + " ".join(command), flush=True)
     started = time.monotonic()
@@ -273,6 +283,15 @@ def run_one(args: argparse.Namespace, root: str, instance: str, machine: str, co
             kill_tree(process)
             exit_code = None
             status = "timeout"
+        except BaseException:
+            # The solver runs in its own group or session, so a Ctrl+C in the runner never
+            # reaches it. Without this, it and the phase two child keep running and writing
+            # to this same solution file after the runner is gone.
+            kill_tree(process)
+            log.write("--- end of solver output ---\n")
+            log.write("status: interrupted\n")
+            log.write("seconds: " + str(round(time.monotonic() - started, 1)) + "\n")
+            raise
         seconds = round(time.monotonic() - started, 1)
         written = os.path.isfile(solution)
         if status == "ok" and not written:
@@ -328,7 +347,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument(
         "--datasets",
         nargs="+",
-        default=list(DATASETS),
+        default=None,
         metavar="SET",
         help="dataset folders to run whole (default: a b x)",
     )
@@ -395,10 +414,16 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument(
         "--skip-existing",
         action="store_true",
-        help="skip an instance that already has a solution file, to resume a split run",
+        help="skip an instance that already has a solution file, to resume a split run; it "
+        "looks at the file, not at how that run ended, so a partial solution is kept",
     )
     parser.add_argument("--dry-run", action="store_true", help="list what would run and exit")
-    return parser.parse_args(argv[1:])
+    args = parser.parse_args(argv[1:])
+    if args.instances and args.datasets is not None:
+        parser.error("--instances and --datasets cannot be combined: --instances names the files")
+    if args.datasets is None:
+        args.datasets = list(DATASETS)
+    return args
 
 
 def main(argv: list[str]) -> int:
@@ -408,8 +433,9 @@ def main(argv: list[str]) -> int:
         argv: Command line, program name first.
 
     Returns:
-        Process exit code: 0 when every instance left a solution file, 1 when one did not,
-        2 on bad usage.
+        Process exit code: 0 when every instance left a solution and none failed, 1 when an
+        instance left no solution or ended as `failed` (its solution, if any, may be
+        partial), 2 on bad usage, 130 when interrupted.
     """
     args = parse_args(argv)
     root = repo_root()
@@ -427,7 +453,8 @@ def main(argv: list[str]) -> int:
         print("build it first: mvn clean package -DskipTests")
         return 2
 
-    commit = commit_hash(root)
+    out_inside_repo = display_path(root, args.out)
+    commit = commit_hash(root, "" if os.path.isabs(out_inside_repo) else out_inside_repo)
     if commit == "unknown":
         print("warning: no commit hash available; these runs cannot be traced to a commit")
     print("machine: " + args.machine)
@@ -443,18 +470,24 @@ def main(argv: list[str]) -> int:
     os.makedirs(args.out, exist_ok=True)
     csv_path = os.path.join(args.out, RUNS_CSV)
     rows = []
-    for position, instance in enumerate(instances, start=1):
-        head = "[" + str(position) + "/" + str(len(instances)) + "] " + instance
-        dataset = dataset_of(root, instance)
-        name = os.path.splitext(os.path.basename(instance))[0]
-        if args.skip_existing and os.path.isfile(os.path.join(args.out, dataset, name + ".txt")):
-            print(head + " skipped, solution already there")
-            continue
-        print(head, flush=True)
-        row = run_one(args, root, instance, args.machine, commit)
-        append_run(csv_path, row)
-        rows.append(row)
-        print("  " + row["status"] + ", " + str(row["seconds"]) + "s", flush=True)
+    interrupted = False
+    try:
+        for position, instance in enumerate(instances, start=1):
+            head = "[" + str(position) + "/" + str(len(instances)) + "] " + instance
+            dataset = dataset_of(root, instance)
+            name = os.path.splitext(os.path.basename(instance))[0]
+            if args.skip_existing and os.path.isfile(os.path.join(args.out, dataset, name + ".txt")):
+                print(head + " skipped, solution already there")
+                continue
+            print(head, flush=True)
+            row = run_one(args, root, instance, args.machine, commit)
+            append_run(csv_path, row)
+            rows.append(row)
+            print("  " + row["status"] + ", " + str(row["seconds"]) + "s", flush=True)
+    except KeyboardInterrupt:
+        interrupted = True
+        print("")
+        print("interrupted: the solver in flight was killed, and this instance has no row")
 
     print("")
     print("runs: " + str(len(rows)) + " in " + display_path(root, csv_path))
@@ -462,13 +495,15 @@ def main(argv: list[str]) -> int:
         count = len([row for row in rows if row["status"] == status])
         if count:
             print("  " + status + ": " + str(count))
-    without_solution = [row for row in rows if not row["solution"]]
-    if without_solution:
-        print("instances with no solution file:")
-        for row in without_solution:
-            print("  " + row["instance"] + " (" + row["status"] + ", see " + row["log"] + ")")
+    problems = [row for row in rows if not row["solution"] or row["status"] == "failed"]
+    if problems:
+        print("instances to look at:")
+        for row in problems:
+            trouble = "no solution file" if not row["solution"] else "solution may be partial"
+            print("  " + row["instance"] + " (" + row["status"] + ", " + trouble
+                  + ", see " + row["log"] + ")")
         return 1
-    return 0
+    return 130 if interrupted else 0
 
 
 if __name__ == "__main__":

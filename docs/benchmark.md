@@ -73,6 +73,14 @@ python scripts/run_benchmark.py --shard 1/3 --skip-existing
 Opções úteis: `--machine NOME` (por padrão o hostname, que é o que vai no registro),
 `--xmx 8g`, `--java-opt=-Dwave.phaseTwo=off`, `--timeout 605`, `--jar`, `--out`.
 
+Dois detalhes de uso:
+
+- `--instances` e `--datasets` não se combinam: o runner recusa o comando, em vez de ignorar
+  um dos dois em silêncio.
+- `--skip-existing` olha só se o arquivo `.txt` está lá, **não** como aquela execução
+  terminou. Uma instância que saiu em `timeout` ou `failed` com solução parcial não é
+  repetida. Para refazer uma delas, apague o `.txt` dela antes.
+
 ## O que fica gravado
 
 ```
@@ -101,8 +109,14 @@ máquinas diferentes podem ser concatenadas num arquivo só.
 | `failed` | O solver saiu com código diferente de zero. Ver o `.log`. |
 | `no_solution` | Saiu com zero, mas não deixou arquivo de solução. Ver o `.log`. |
 
-O runner sai com código 0 quando toda instância selecionada deixou uma solução no disco, e
-1 quando alguma não deixou — listando quais.
+Antes de cada execução o runner **apaga a solução anterior** daquela instância, para que um
+arquivo sobrado de outra rodada nunca passe por resultado desta.
+
+O runner sai com código 0 quando toda instância selecionada deixou solução e nenhuma falhou,
+1 quando alguma não deixou solução ou saiu em `failed` — listando quais, porque uma solução
+de execução `failed` pode estar parcial —, 2 em erro de uso e 130 se você interromper com
+Ctrl+C (o solver em curso, e a JVM filha dele, são mortos junto; a instância interrompida
+não gera linha no `runs.csv`).
 
 ## Depois de rodar
 
