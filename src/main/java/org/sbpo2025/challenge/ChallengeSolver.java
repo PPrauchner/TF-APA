@@ -90,7 +90,7 @@ public class ChallengeSolver {
      * Runs the phase one heuristic on top of the greedy floor, within a quarter of the time
      * limit. Its own time ceiling ending the phase is not a budget cut; the run budget being
      * spent is, and {@code termination} is told at the point where the phase stops asking for
-     * more time.
+     * more time. The restarts share one deadline, so they also share this gate.
      */
     private ChallengeSolution runPhaseOne(Instance instance, SolutionEvaluator evaluator, ChallengeSolution floor,
             Termination termination) {
@@ -99,10 +99,8 @@ public class ChallengeSolver {
         long phaseLimit = config.timeLimitMillis() / 4;
         BooleanSupplier hasPhaseOneTime = () -> termination.checkBudget()
                 && budget.elapsedMillis() - phaseStartElapsed < phaseLimit;
-        ChallengeSolution solution = switch (config.phaseOne()) {
-            case AISLES -> new AislePhaseOne(instance).improve(floor, config, hasPhaseOneTime, checkpoint);
-            case ORDERS -> new OrderPhaseOne(instance).improve(floor, config, hasPhaseOneTime, checkpoint);
-        };
+        ChallengeSolution solution =
+                new ParallelPhaseOne(instance, log).improve(floor, config, hasPhaseOneTime, checkpoint);
         log.phase("phase_one", System.currentTimeMillis() - phaseStart, evaluator.objective(solution));
         return solution;
     }
@@ -151,7 +149,8 @@ public class ChallengeSolver {
      */
     private static final class Termination {
         private final RunBudget budget;
-        private boolean cutByBudget;
+        /** Written by the phase one restarts, read by the thread that ends the run. */
+        private volatile boolean cutByBudget;
 
         Termination(RunBudget budget) {
             this.budget = budget;
