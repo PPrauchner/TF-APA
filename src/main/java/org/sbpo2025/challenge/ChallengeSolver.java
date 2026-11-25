@@ -81,11 +81,7 @@ public class ChallengeSolver {
             checkpoint.accept(solution);
             BooleanSupplier hasPhaseOneTime = () -> budget.canStartNew()
                     && budget.elapsedMillis() - phaseStartElapsed < phaseLimit;
-            if (config.phaseOne() == WaveConfig.PhaseOne.AISLES) {
-                solution = new AislePhaseOne(instance).improve(solution, config, hasPhaseOneTime, checkpoint);
-            } else if (config.phaseOne() == WaveConfig.PhaseOne.ORDERS) {
-                solution = new OrderPhaseOne(instance).improve(solution, config, hasPhaseOneTime, checkpoint);
-            }
+            solution = new ParallelPhaseOne(instance, log).improve(solution, config, hasPhaseOneTime, checkpoint);
             log.phase("phase_one", System.currentTimeMillis() - phaseStart, evaluator.objective(solution));
             solution = runPhaseTwo(instance, evaluator, solution);
         }
