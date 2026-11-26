@@ -89,7 +89,7 @@ para a apresentação, incluindo os slides em HTML.
 - **Transição por estagnação com piso de segurança.** Fase 1 até estagnar ou ~25–30% de 600 s; fase 2 com limite por chamada proporcional ao restante; nada novo nos últimos ~15 s; qualquer falha do solver mantém a fase 1. Os números exatos são calibrados por experimento.
 - **Medida de desempenho.** Soma normalizada nas 50 instâncias (razão normalizada = valor objetivo ÷ melhor conhecido, de `best_objectives.csv`); soma bruta também relatada. A soma bruta é dominada por `b` e `x`; a normalizada dá peso igual a cada instância.
 - **Entregáveis.** Código; pasta de soluções versionada com as 50 validadas pelo checker; tabela de resultados; slides em HTML como última issue da fila.
-- **Fronteiras de escopo de decisão.** Sem datas e sem responsáveis neste PRD: a ordem é por dependência (núcleo → piso guloso → heurísticas e experimento → fase 2 → benchmark distribuído → tabela → slides), com a fase 2 sujeita a uma porta de decisão (OR-Tools compila e roda nos dois sistemas, e o ganho sobre a fase 1 é demonstrado).
+- **Fronteiras de escopo de decisão.** Sem datas e sem responsáveis neste PRD: a ordem é por dependência (núcleo → piso guloso → heurísticas e experimento → fase 2 → benchmark distribuído → tabela → slides), com a fase 2 sujeita a uma porta de decisão (OR-Tools compila e roda nos dois sistemas, e o ganho sobre a fase 1 é demonstrado). **A porta passou e a fase 2 fica**, ver [ADR 0003](adr/0003-manter-a-fase-2.md).
 
 ## Testing Decisions
 
