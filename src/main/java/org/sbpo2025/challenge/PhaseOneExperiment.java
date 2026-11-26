@@ -27,7 +27,7 @@ public final class PhaseOneExperiment {
     private static final long NO_TIME_LIMIT_MILLIS = 3_600_000L;
 
     /** Instances compared: all of {@code a}, and the three largest of {@code b} and of {@code x}. */
-    private static final Map<String, List<Integer>> SAMPLE = Map.of(
+    static final Map<String, List<Integer>> SAMPLE = Map.of(
             "b", List.of(11, 13, 14),
             "x", List.of(12, 13, 14));
 
@@ -68,7 +68,7 @@ public final class PhaseOneExperiment {
         return rows;
     }
 
-    private static double bestOf(Map<String, Double> best, String label) {
+    static double bestOf(Map<String, Double> best, String label) {
         Double value = best.get(label);
         if (value == null) {
             throw new IllegalArgumentException("No best known objective for instance " + label);
@@ -116,7 +116,7 @@ public final class PhaseOneExperiment {
         Files.writeString(Path.of(args[3]), toCsv(rows, PhaseOneComparison.of(rows)));
     }
 
-    private static Target target(Path datasets, String dataset, int number) {
+    static Target target(Path datasets, String dataset, int number) {
         String name = String.format("instance_%04d.txt", number);
         return new Target(dataset + "/" + name, datasets.resolve(dataset).resolve(name));
     }
@@ -163,7 +163,7 @@ public final class PhaseOneExperiment {
         return (double) value.numerator() / value.denominator();
     }
 
-    private static List<Map<Integer, Integer>> parseRows(List<String> lines, int from, int count) {
+    static List<Map<Integer, Integer>> parseRows(List<String> lines, int from, int count) {
         List<Map<Integer, Integer>> rows = new ArrayList<>(count);
         for (int index = from; index < from + count; index++) {
             String[] cells = lines.get(index).trim().split(" ");
