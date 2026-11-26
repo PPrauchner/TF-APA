@@ -72,24 +72,36 @@ public class ChallengeSolver {
         Instance instance = Instance.of(orders, aisles, nItems, waveSizeLB, waveSizeUB);
         SolutionEvaluator evaluator = new SolutionEvaluator(instance);
         log.start(config);
-        long phaseStart = System.currentTimeMillis();
-        long phaseStartElapsed = budget.elapsedMillis();
-        long phaseLimit = config.timeLimitMillis() / 4;
+        Termination termination = new Termination(budget);
+        long floorStart = System.currentTimeMillis();
         // The greedy floor always runs: it is the guaranteed valid output.
         ChallengeSolution solution = new GreedySolver(instance).solve();
         if (solution != null) {
             checkpoint.accept(solution);
-            BooleanSupplier hasPhaseOneTime = () -> budget.canStartNew()
-                    && budget.elapsedMillis() - phaseStartElapsed < phaseLimit;
-            if (config.phaseOne() == WaveConfig.PhaseOne.AISLES) {
-                solution = new AislePhaseOne(instance).improve(solution, config, hasPhaseOneTime, checkpoint);
-            } else if (config.phaseOne() == WaveConfig.PhaseOne.ORDERS) {
-                solution = new OrderPhaseOne(instance).improve(solution, config, hasPhaseOneTime, checkpoint);
-            }
-            log.phase("phase_one", System.currentTimeMillis() - phaseStart, evaluator.objective(solution));
-            solution = runPhaseTwo(instance, evaluator, solution);
+            log.phase("greedy_floor", System.currentTimeMillis() - floorStart, evaluator.objective(solution));
+            solution = runPhaseOne(instance, evaluator, solution, termination);
+            solution = runPhaseTwo(instance, evaluator, solution, termination);
         }
-        log.finish(budget.canStartNew() ? "completed" : "budget_exhausted");
+        log.finish(termination.reason());
+        return solution;
+    }
+
+    /**
+     * Runs the phase one heuristic on top of the greedy floor, within a quarter of the time
+     * limit. Its own time ceiling ending the phase is not a budget cut; the run budget being
+     * spent is, and {@code termination} is told at the point where the phase stops asking for
+     * more time. The restarts share one deadline, so they also share this gate.
+     */
+    private ChallengeSolution runPhaseOne(Instance instance, SolutionEvaluator evaluator, ChallengeSolution floor,
+            Termination termination) {
+        long phaseStart = System.currentTimeMillis();
+        long phaseStartElapsed = budget.elapsedMillis();
+        long phaseLimit = config.timeLimitMillis() / 4;
+        BooleanSupplier hasPhaseOneTime = () -> termination.checkBudget()
+                && budget.elapsedMillis() - phaseStartElapsed < phaseLimit;
+        ChallengeSolution solution =
+                new ParallelPhaseOne(instance, log).improve(floor, config, hasPhaseOneTime, checkpoint);
+        log.phase("phase_one", System.currentTimeMillis() - phaseStart, evaluator.objective(solution));
         return solution;
     }
 
@@ -99,12 +111,13 @@ public class ChallengeSolver {
      * through the checkpoint. Any failure (exception, error, dead child, missing native library)
      * keeps the best solution taken so far, which is {@code current} if none was.
      */
-    private ChallengeSolution runPhaseTwo(Instance instance, SolutionEvaluator evaluator, ChallengeSolution current) {
+    private ChallengeSolution runPhaseTwo(Instance instance, SolutionEvaluator evaluator, ChallengeSolution current,
+            Termination termination) {
         if (config.phaseTwo() == WaveConfig.PhaseTwo.OFF) {
             log.detail("phase_two_status", "skipped: wave.phaseTwo=off");
             return current;
         }
-        if (!budget.canStartNew()) {
+        if (!termination.checkBudget()) {
             log.detail("phase_two_status", "skipped: budget exhausted");
             return current;
         }
@@ -121,9 +134,61 @@ public class ChallengeSolver {
         } catch (Throwable t) {
             status = best.verdict() + " (failed: " + t + ")";
         }
+        // Phase two takes the whole usable budget as its deadline and stops one safety margin
+        // before it, so what is left here is what tells a deadline from an early finish.
+        termination.recordIfBudgetSpent(DinkelbachSolver.SAFETY_MILLIS);
         log.detail("phase_two_status", status);
         log.phase("phase_two", System.currentTimeMillis() - phaseStart, evaluator.objective(best.solution));
         return best.solution;
+    }
+
+    /**
+     * Why the run ended. Every step asks here before starting or continuing work, and phase
+     * two reports what the budget had left where it gave up, so a step held back or cut short
+     * by the budget is recorded where the cut happens, and not guessed once the work is done.
+     */
+    private static final class Termination {
+        private final RunBudget budget;
+        /** Written by the phase one restarts, read by the thread that ends the run. */
+        private volatile boolean cutByBudget;
+
+        Termination(RunBudget budget) {
+            this.budget = budget;
+        }
+
+        /**
+         * Asks the budget whether work may start or go on, and records the cut when it may
+         * not. Not a pure query: a false answer is what makes the run end as
+         * {@code budget_exhausted}, so call it where the decision is taken, not to peek.
+         *
+         * @return true while there is budget outside the reserve
+         */
+        boolean checkBudget() {
+            if (budget.canStartNew()) {
+                return true;
+            }
+            cutByBudget = true;
+            return false;
+        }
+
+        /**
+         * Records the cut when the budget has no more than {@code slackMillis} left: the state a
+         * step that gave up at its own deadline leaves behind. {@link DinkelbachSolver} stops a
+         * safety margin before the deadline it took from the budget, so {@link #checkBudget()}
+         * would still answer true there and a run cut by time would call itself completed.
+         *
+         * @param slackMillis budget a step may leave behind and still count as cut short
+         */
+        void recordIfBudgetSpent(long slackMillis) {
+            if (budget.usableMillis() <= slackMillis) {
+                cutByBudget = true;
+            }
+        }
+
+        /** @return {@code budget_exhausted} if the budget held a step back, else {@code completed} */
+        String reason() {
+            return cutByBudget ? "budget_exhausted" : "completed";
+        }
     }
 
     /** Best solution during phase two; takes only feasible, strictly better candidates. */

@@ -18,6 +18,8 @@ minutos (≥ 5 só de formulação do problema); o enunciado está em `docs/enun
 
 - Compilar: `mvn clean package -DskipTests`
 - Rodar o benchmark: `python run_challenge.py <pasta_do_pom> <instancias> <saida>`
+- Rodar o benchmark oficial dividido entre máquinas: `python scripts/run_benchmark.py
+  --shard k/n` (condições e procedimento em `docs/benchmark.md`)
 - Validar uma solução: `python checker.py <instancia> <solucao>`
 - Testes: ainda não há suíte.
 

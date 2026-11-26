@@ -35,7 +35,8 @@ class PhaseTwoChildProcessHeavyTest {
             List<Map<Integer, Integer>> orders, List<Map<Integer, Integer>> aisles, int nItems, int lb, int ub,
             WaveConfig.PhaseTwo mode, long limitMillis, PhaseTwo phaseTwo) {
         long reserve = 5_000;
-        WaveConfig config = new WaveConfig(limitMillis, reserve, WaveConfig.DEFAULT_SEED, WaveConfig.PhaseOne.AISLES, mode);
+        WaveConfig config = new WaveConfig(
+                limitMillis, reserve, WaveConfig.DEFAULT_SEED, WaveConfig.PhaseOne.AISLES, mode, 0, 0);
         RunLog log = new RunLog(new PrintStream(logBytes, true, StandardCharsets.UTF_8), "test");
         return new ChallengeSolver(orders, aisles, nItems, lb, ub, config,
                 TestInstances.budgetFromNow(limitMillis, reserve), log, phaseTwo).solve(StopWatch.createStarted());

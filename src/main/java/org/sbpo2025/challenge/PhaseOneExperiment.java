@@ -19,7 +19,8 @@ import java.util.Map;
  * on the same instances, with the same seed and the same iteration budget, and compares them
  * with {@link PhaseOneComparison}. Phase two is off, so only phase one is measured.
  *
- * <p>Usage: {@code PhaseOneExperiment <datasetsFolder> <bestObjectivesCsv> <iterations> <outputCsv>}
+ * <p>Usage: {@code PhaseOneExperiment <datasetsFolder> <bestObjectivesCsv> <iterations> <outputCsv>
+ * [stagnation]}
  */
 public final class PhaseOneExperiment {
 
@@ -51,10 +52,16 @@ public final class PhaseOneExperiment {
      * @throws IOException if an instance file cannot be read
      */
     public static List<Row> run(List<Target> targets, Map<String, Double> best, long iterations) throws IOException {
+        return run(targets, best, iterations, iterations);
+    }
+
+    /** Runs both representations with the supplied iteration and stagnation caps. */
+    public static List<Row> run(List<Target> targets, Map<String, Double> best, long iterations, long stagnation)
+            throws IOException {
         List<Row> rows = new ArrayList<>();
         for (Target target : targets) {
-            double aisles = objective(target.file(), WaveConfig.PhaseOne.AISLES, iterations);
-            double orders = objective(target.file(), WaveConfig.PhaseOne.ORDERS, iterations);
+            double aisles = objective(target.file(), WaveConfig.PhaseOne.AISLES, iterations, stagnation);
+            double orders = objective(target.file(), WaveConfig.PhaseOne.ORDERS, iterations, stagnation);
             rows.add(new Row(target.label(), bestOf(best, target.label()), aisles, orders));
             System.err.println(target.label() + ": aisles " + aisles + ", orders " + orders);
         }
@@ -91,9 +98,9 @@ public final class PhaseOneExperiment {
     }
 
     public static void main(String[] args) throws IOException {
-        if (args.length != 4) {
+        if (args.length != 4 && args.length != 5) {
             throw new IllegalArgumentException(
-                    "Usage: PhaseOneExperiment <datasetsFolder> <bestObjectivesCsv> <iterations> <outputCsv>");
+                    "Usage: PhaseOneExperiment <datasetsFolder> <bestObjectivesCsv> <iterations> <outputCsv> [stagnation]");
         }
         Path datasets = Path.of(args[0]);
         List<Target> targets = new ArrayList<>();
@@ -103,7 +110,9 @@ public final class PhaseOneExperiment {
         SAMPLE.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(entry ->
                 entry.getValue().forEach(number -> targets.add(target(datasets, entry.getKey(), number))));
 
-        List<Row> rows = run(targets, readBest(Path.of(args[1])), Long.parseLong(args[2]));
+        long iterations = Long.parseLong(args[2]);
+        long stagnation = args.length == 5 ? Long.parseLong(args[4]) : iterations;
+        List<Row> rows = run(targets, readBest(Path.of(args[1])), iterations, stagnation);
         Files.writeString(Path.of(args[3]), toCsv(rows, PhaseOneComparison.of(rows)));
     }
 
@@ -125,7 +134,8 @@ public final class PhaseOneExperiment {
         return best;
     }
 
-    private static double objective(Path file, WaveConfig.PhaseOne representation, long iterations) throws IOException {
+    private static double objective(Path file, WaveConfig.PhaseOne representation, long iterations, long stagnation)
+            throws IOException {
         List<String> lines = Files.readAllLines(file);
         String[] header = lines.get(0).split(" ");
         int orderCount = Integer.parseInt(header[0]);
@@ -137,9 +147,8 @@ public final class PhaseOneExperiment {
         int lower = Integer.parseInt(bounds[0]);
         int upper = Integer.parseInt(bounds[1]);
 
-        // Stagnation equal to the iteration budget: the budget is the only stopping rule.
         WaveConfig config = new WaveConfig(NO_TIME_LIMIT_MILLIS, 0, WaveConfig.DEFAULT_SEED, representation,
-                WaveConfig.PhaseTwo.OFF, iterations, iterations);
+                WaveConfig.PhaseTwo.OFF, iterations, stagnation);
         long start = System.currentTimeMillis();
         RunBudget budget = new RunBudget(System::currentTimeMillis, start, NO_TIME_LIMIT_MILLIS, 0);
         RunLog log = new RunLog(new PrintStream(OutputStream.nullOutputStream()), "experiment");
