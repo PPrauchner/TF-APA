@@ -1,0 +1,65 @@
+# Validação das soluções da rodada oficial (tag benchmark-v1, commit db81e9d)
+# Gerado sobre os .txt versionados em solucoes/ (commit b3552b3) com scripts/validate_solutions.py
+
+## python scripts/validate_solutions.py datasets/a solucoes/a
+OK         instance_0001.txt  15.0
+OK         instance_0002.txt  2.0
+OK         instance_0003.txt  12.0
+OK         instance_0004.txt  3.5
+OK         instance_0005.txt  177.875
+OK         instance_0006.txt  691.0
+OK         instance_0007.txt  392.25
+OK         instance_0008.txt  162.94117647058823
+OK         instance_0009.txt  4.416666666666667
+OK         instance_0010.txt  16.590476190476192
+OK         instance_0011.txt  15.633802816901408
+OK         instance_0012.txt  11.25
+OK         instance_0013.txt  116.6923076923077
+OK         instance_0014.txt  177.0
+OK         instance_0015.txt  149.33333333333334
+OK         instance_0016.txt  85.0
+OK         instance_0017.txt  36.5
+OK         instance_0018.txt  117.2
+OK         instance_0019.txt  202.0
+OK         instance_0020.txt  5.0
+20/20 feasible
+exit: 0
+
+## python scripts/validate_solutions.py datasets/b solucoes/b
+OK         instance_0001.txt  631.5
+OK         instance_0002.txt  180.63636363636363
+OK         instance_0003.txt  149.6
+OK         instance_0004.txt  155.66666666666666
+OK         instance_0005.txt  368.0
+OK         instance_0006.txt  83.38888888888889
+OK         instance_0007.txt  108.0
+OK         instance_0008.txt  221.27272727272728
+OK         instance_0009.txt  82.5
+OK         instance_0010.txt  440.0
+OK         instance_0011.txt  418.4736842105263
+OK         instance_0012.txt  292.09090909090907
+OK         instance_0013.txt  443.88235294117646
+OK         instance_0014.txt  541.5714285714286
+OK         instance_0015.txt  161.13333333333333
+15/15 feasible
+exit: 0
+
+## python scripts/validate_solutions.py datasets/x solucoes/x
+OK         instance_0001.txt  70.1875
+OK         instance_0002.txt  217.66666666666666
+OK         instance_0003.txt  667.6666666666666
+OK         instance_0004.txt  202.75
+OK         instance_0005.txt  628.6666666666666
+OK         instance_0006.txt  191.5
+OK         instance_0007.txt  115.15384615384616
+OK         instance_0008.txt  296.96
+OK         instance_0009.txt  439.54545454545456
+OK         instance_0010.txt  514.625
+OK         instance_0011.txt  697.0
+OK         instance_0012.txt  835.8888888888889
+OK         instance_0013.txt  438.61764705882354
+OK         instance_0014.txt  904.2857142857143
+OK         instance_0015.txt  263.90909090909093
+15/15 feasible
+exit: 0
+
