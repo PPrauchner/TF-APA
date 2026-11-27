@@ -133,3 +133,12 @@ python scripts/validate_solutions.py datasets/x solucoes/x
 
 Depois disso, juntar os `solucoes/` e os `runs.csv` das máquinas num commit só (issue #14).
 Mudança de código depois da tag exige re-rodar as instâncias afetadas.
+
+## Rodada oficial `benchmark-v1`
+
+- **Commit:** `db81e9d` (tag `benchmark-v1`), máquina `LOQ-Pietro`, conforme o `runs.csv`.
+- **JDK:** Java HotSpot 25 (`25+37-LTS`), o `java` do PATH da máquina — não o Java 17 do
+  projeto. O cabeçalho dos `.log` registra só `java: java`; os avisos de
+  `sun.misc.Unsafe` e de `System::loadLibrary` nos logs são do JDK 24+.
+- **Validação:** a saída do `scripts/validate_solutions.py` nas três pastas, 50/50
+  factíveis, está em `solucoes/validacao.txt`.

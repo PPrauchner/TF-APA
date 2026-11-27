@@ -1,0 +1,413 @@
+instance: datasets/x/instance_0009.txt
+machine: LOQ-Pietro
+commit: db81e9d
+java: java
+jar: target\ChallengeSBPO2025-1.0.jar
+command: java -Xmx12g -jar target\ChallengeSBPO2025-1.0.jar datasets/x/instance_0009.txt C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+time_limit_seconds: 605
+started_at: 2026-11-27T09:16:08+00:00
+--- solver output ---
+commit: db81e9d
+seed: 20250601
+configuration:
+  wave.timeLimitSeconds=600
+  wave.reserveSeconds=15
+  wave.seed=20250601
+  wave.phaseOne=aisles
+  wave.phaseTwo=on
+  wave.phaseOneIterations=1000
+  wave.phaseOneStagnation=500
+  wave.phaseOneRestarts=8
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+greedy_floor: 80 ms, objective 19163/460 (41.65869565217391)
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+phase_one: 2986 ms, objective 19163/111 (172.63963963963963)
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by com.google.ortools.Loader in an unnamed module (file:/C:/Users/Pietro/Documents/ES/4_Semestre/APA/Trabalhos/TF/target/ChallengeSBPO2025-1.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+phase_two_child: model built in 445 ms; CP-SAT seed 20250601
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::arrayBaseOffset has been called by com.google.protobuf.UnsafeUtil$MemoryAccessor (file:/C:/Users/Pietro/Documents/ES/4_Semestre/APA/Trabalhos/TF/target/ChallengeSBPO2025-1.0.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.protobuf.UnsafeUtil$MemoryAccessor
+WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
+phase_two_child: improved to 16656/56 (297.42857142857144)
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+phase_two_child: improved to 16657/56 (297.44642857142856)
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+phase_two_child: improved to 16661/56 (297.51785714285717)
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+phase_two_child: improved to 16662/56 (297.5357142857143)
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+phase_two_child: improved to 16665/56 (297.5892857142857)
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+phase_two_child: iteration 1: lambda 19163/111, FEASIBLE in 292033 ms of 290092
+phase_two_child: improved to 9663/22 (439.22727272727275)
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+phase_two_child: improved to 9667/22 (439.40909090909093)
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+phase_two_child: iteration 2: lambda 16665/56, FEASIBLE in 145583 ms of 143948
+phase_two_child: improved to 9670/22 (439.54545454545456)
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+phase_two_child: iteration 3: lambda 9667/22, FEASIBLE in 71899 ms of 71078
+phase_two_child: iteration 4: lambda 9670/22, FEASIBLE in 36891 ms of 35066
+phase_two_child: iteration 5: lambda 9670/22, FEASIBLE in 33800 ms of 33145
+phase_two_child: stop: no improvement within the time left
+phase_two_status: improved (child exit 0)
+phase_two: 581556 ms, objective 9670/22 (439.54545454545456)
+termination: budget_exhausted
+Output written to C:\Users\Pietro\Documents\ES\4_Semestre\APA\Trabalhos\TF\solucoes\x\instance_0009.txt
+--- end of solver output ---
+status: ok
+exit_code: 0
+seconds: 585.0
+solution_written: true
