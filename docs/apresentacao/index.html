@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Separação por Ondas — TF de APA</title>
+<style>
+  :root {
+    --ink: #111827;
+    --ink-soft: #4b5563;
+    --ink-faint: #9ca3af;
+    --line: #e5e7eb;
+    --panel: #f6f7f9;
+    --accent: #1d4ed8;
+    --phase-one: #f59e0b;
+    --phase-two: #1d4ed8;
+    --best: #111827;
+    --set-a: #0891b2;
+    --set-b: #7c3aed;
+    --set-x: #db2777;
+    --good: #059669;
+    --bad: #dc2626;
+    --p1: #0891b2;
+    --p2: #7c3aed;
+    --p3: #ea580c;
+    --p4: #1d4ed8;
+    --p5: #059669;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+
+  /* Fixed 1600x900 stage scaled to fill the window (16:9), so every slide keeps its layout. */
+  #stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
+  .slide {
+    position: absolute; inset: 0; display: none; flex-direction: column;
+    padding: 34px 48px 64px; background: #fff;
+  }
+  .slide.active { display: flex; }
+  .slide > h2 { margin: 0 0 18px; font-size: 50px; line-height: 1.1; font-weight: 750; letter-spacing: -0.5px; }
+  .slide > h2 small { display: block; font-size: 26px; font-weight: 500; color: var(--ink-soft); margin-top: 6px; letter-spacing: 0; }
+  .body { flex: 1; min-height: 0; display: flex; gap: 32px; }
+  .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .grow { flex: 1; }
+  .notes { display: none; }
+
+  p, li { font-size: 32px; line-height: 1.35; margin: 0; }
+  ul.points { margin: 0; padding-left: 34px; display: flex; flex-direction: column; gap: 20px; }
+  .soft { color: var(--ink-soft); }
+  b, strong { font-weight: 700; }
+  .k-a { color: var(--set-a); } .k-b { color: var(--set-b); } .k-x { color: var(--set-x); }
+  .k-one { color: #b45309; } .k-two { color: var(--phase-two); }
+
+  .card { background: var(--panel); border-radius: 18px; padding: 26px 30px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+  .card h3 { margin: 0; font-size: 38px; }
+  .card .tag { font-family: Consolas, "Courier New", monospace; font-size: 22px; color: var(--ink-soft); }
+  .card.roomy { gap: 18px; padding: 32px 40px; }
+  .card.roomy h3 { font-size: 50px; }
+  .card.roomy p { font-size: 36px; }
+  .big-number { font-size: 150px; font-weight: 800; line-height: 1; letter-spacing: -4px; }
+  .big-number small { font-size: 56px; color: var(--ink-faint); letter-spacing: 0; }
+  .stat { display: flex; flex-direction: column; gap: 4px; }
+  .stat .v { font-size: 64px; font-weight: 800; line-height: 1; }
+  .stat .l { font-size: 22px; color: var(--ink-soft); }
+  .chart { flex: 1; min-height: 0; width: 100%; }
+  .chart svg { width: 100%; height: 100%; display: block; }
+  .legend { display: flex; gap: 28px; font-size: 22px; color: var(--ink-soft); align-items: center; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 22px; height: 22px; border-radius: 5px; margin-right: 8px; vertical-align: -4px; }
+
+  pre.code {
+    margin: 0; background: #0f172a; color: #e2e8f0; border-radius: 16px; padding: 24px 28px;
+    font: 26px/1.5 Consolas, "Courier New", monospace; white-space: pre; overflow: hidden;
+  }
+  pre.code .c { color: #94a3b8; } pre.code .k { color: #93c5fd; } pre.code .h { color: #fde68a; }
+  .formula { font-size: 40px; font-weight: 600; text-align: center; padding: 22px; background: var(--panel); border-radius: 16px; }
+  .formula .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 10px; }
+  .formula .frac span:first-child { border-bottom: 3px solid var(--ink); padding: 0 10px 4px; }
+  .formula .frac span:last-child { padding-top: 4px; }
+
+  table.grid { border-collapse: separate; border-spacing: 7px; font-size: 28px; }
+  table.grid th { font-weight: 600; color: var(--ink-soft); padding: 2px 8px; }
+  table.grid td { width: 98px; height: 86px; text-align: center; border-radius: 10px; font-weight: 700; font-size: 36px; }
+  table.grid tr.pick th { color: var(--accent); }
+  table.data { border-collapse: collapse; font-size: 24px; width: 100%; }
+  table.data th, table.data td { padding: 9px 14px; border-bottom: 1px solid var(--line); text-align: right; }
+  table.data th:first-child, table.data td:first-child { text-align: left; }
+  table.data th { color: var(--ink-soft); font-weight: 600; }
+
+  .flow { display: flex; align-items: stretch; gap: 0; }
+  .flow .step { flex: 1; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px; color: #fff; }
+  .flow .step { justify-content: center; gap: 18px; padding: 30px; }
+  .flow .step h3 { margin: 0; font-size: 42px; }
+  .flow .step p { font-size: 31px; }
+  .flow .arrow { width: 56px; display: flex; align-items: center; justify-content: center; font-size: 48px; color: var(--ink-faint); }
+
+  /* Footer: presenter, block, progress. */
+  #footer {
+    position: absolute; left: 48px; right: 48px; bottom: 18px; height: 34px;
+    display: flex; align-items: center; gap: 18px; font-size: 19px; color: var(--ink-soft);
+  }
+  #footer .who { color: #fff; border-radius: 999px; padding: 4px 16px; font-weight: 700; }
+  #footer .bar { flex: 1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  #footer .bar div { height: 100%; background: var(--ink-faint); }
+  #footer .num { font-variant-numeric: tabular-nums; }
+
+  /* Presenter notes overlay (key N). */
+  #notes {
+    position: fixed; left: 0; right: 0; bottom: 0; max-height: 45%; overflow: auto; display: none;
+    background: rgba(17, 24, 39, 0.94); color: #f9fafb; padding: 18px 28px; font-size: 20px; line-height: 1.45;
+  }
+  #notes.on { display: block; }
+  #notes .meta { color: #fcd34d; font-weight: 700; margin-bottom: 6px; }
+  #help { position: fixed; right: 14px; top: 10px; font-size: 13px; color: var(--ink-faint); }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ============ BLOCO 1 — FORMULAÇÃO (parte 1) ============ -->
+
+<section class="slide" data-presenter="1">
+  <div class="body" style="align-items:center">
+    <div class="col" style="flex:1.05; gap:28px">
+      <p class="soft" style="font-size:26px">Análise e Projeto de Algoritmos · Trabalho Final</p>
+      <h1 style="margin:0; font-size:84px; line-height:1.02; letter-spacing:-2px">Separação de pedidos<br>por ondas</h1>
+      <p style="font-size:32px">Como escolher <b>quais pedidos</b> separar juntos e <b>quais corredores</b> visitar para tirar o máximo de cada corredor percorrido.</p>
+      <p class="soft" style="font-size:24px">Desafio Mercado Livre / SBPO 2025</p>
+      <p id="group-names" style="font-size:24px"></p>
+    </div>
+    <div class="chart" id="fig-cover" style="flex:1; height:720px"></div>
+  </div>
+  <aside class="notes">Abrir com a pergunta: um armazém recebe milhares de pedidos por dia; qual é o jeito mais eficiente de separá-los? Apresentar o grupo e dizer que a apresentação tem cinco partes, uma por pessoa.</aside>
+</section>
+
+<section class="slide" data-presenter="1">
+  <h2>Roteiro<small>cinco partes, cerca de 16 minutos</small></h2>
+  <div class="body" id="agenda" style="flex-direction:column; gap:18px"></div>
+  <aside class="notes">Mostrar que mais de 6 minutos vão só para entender o problema, antes de qualquer algoritmo. Cada parte tem um responsável.</aside>
+</section>
+
+<section class="slide" data-presenter="1">
+  <h2>O cenário: um armazém de comércio eletrônico<small>o separador anda pelos corredores pegando os itens dos pedidos</small></h2>
+  <div class="body">
+    <div class="chart" id="fig-warehouse" style="flex:1.5"></div>
+    <div class="col" style="flex:1; justify-content:center">
+      <ul class="points">
+        <li>Os pedidos não são separados um a um: são agrupados em <b>ondas</b> e separados juntos.</li>
+        <li>Cada corredor visitado custa caminhada e tempo.</li>
+        <li>Queremos que cada corredor visitado <b>renda o máximo de unidades</b>.</li>
+      </ul>
+      <div class="card" style="margin-top:10px">
+        <p style="font-size:29px">Na figura, a onda visita <b>3 de 8 corredores</b>. Os outros 5 nem entram no caminho.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Explicar com a figura: as prateleiras são os corredores, as caixas coloridas são itens em estoque. O caminho em azul passa só pelos corredores necessários para a onda. A intuição do problema todo é esta: juntar pedidos que se atendem nos mesmos poucos corredores.</aside>
+</section>
+
+<section class="slide" data-presenter="1">
+  <h2>Os elementos do problema</h2>
+  <div class="body" style="display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:24px">
+    <div class="card roomy"><h3>📦 Pedido</h3><span class="tag">order</span>
+      <p>Uma lista de itens com quantidades. Entra <b>inteiro</b> na onda ou não entra.</p>
+      <p class="soft" style="font-size:30px">ex.: 3 unidades do item 0 e 1 do item 2</p></div>
+    <div class="card roomy"><h3>🏷️ Item</h3><span class="tag">item</span>
+      <p>Um produto. Aparece nos pedidos (o que se quer) e nos corredores (o que há em estoque).</p></div>
+    <div class="card roomy"><h3>🗄️ Corredor</h3><span class="tag">aisle</span>
+      <p>Guarda certa quantidade de cada item. Ter estoque não obriga a visitar.</p></div>
+    <div class="card roomy"><h3>🌊 Onda</h3><span class="tag">wave</span>
+      <p>O conjunto de pedidos escolhidos para separar juntos, com os corredores que serão visitados.</p></div>
+  </div>
+  <aside class="notes">Estes são os quatro termos que vamos usar até o fim. Destacar: o pedido não pode ser dividido, e um corredor só conta se a gente decidir visitá-lo.</aside>
+</section>
+
+<section class="slide" data-presenter="1">
+  <h2>O que precisamos decidir<small>duas escolhas que dependem uma da outra</small></h2>
+  <div class="body">
+    <div class="card grow" style="justify-content:center; gap:22px">
+      <div style="font-size:110px; line-height:1">①</div>
+      <h3 style="font-size:54px">Quais pedidos entram na onda?</h3>
+      <p style="font-size:36px">Mais pedidos dão mais unidades, mas exigem mais estoque e, portanto, mais corredores.</p>
+    </div>
+    <div class="flow" style="align-items:center"><div class="arrow" style="font-size:80px">⇄</div></div>
+    <div class="card grow" style="justify-content:center; gap:22px">
+      <div style="font-size:110px; line-height:1">②</div>
+      <h3 style="font-size:54px">Quais corredores visitar?</h3>
+      <p style="font-size:36px">Os corredores visitados precisam ter estoque para todos os pedidos escolhidos.</p>
+    </div>
+  </div>
+  <aside class="notes">Fechar a parte 1: a dificuldade é que as duas decisões estão amarradas. Escolher pedidos define que corredores são necessários; escolher corredores define que pedidos cabem. Passar para o Lucas, que mostra um exemplo concreto.</aside>
+</section>
+
+<!-- ============ BLOCO 2 — FORMULAÇÃO (parte 2) ============ -->
+
+<section class="slide" data-presenter="2">
+  <h2>Um exemplo pequeno<small>5 pedidos, 5 itens, 5 corredores · a onda deve ter entre 5 e 12 unidades</small></h2>
+  <div class="body" style="align-items:center; justify-content:space-around">
+    <div class="col" style="align-items:center"><h3 style="margin:0; font-size:32px">Pedidos (o que se quer)</h3><div id="tbl-orders"></div></div>
+    <div class="col" style="align-items:center"><h3 style="margin:0; font-size:32px">Corredores (o que há)</h3><div id="tbl-aisles"></div></div>
+  </div>
+  <p class="soft" style="font-size:24px; text-align:center">Cada célula é a quantidade daquele item. Exemplo da descrição oficial do desafio, usado também nos testes do grupo.</p>
+  <aside class="notes">Ler uma linha de cada tabela: o pedido 0 quer 3 unidades do item 0 e 1 do item 2. O corredor 0 tem 2 unidades do item 0, 1 do item 1 e assim por diante. Os limites dizem que a onda precisa ter pelo menos 5 e no máximo 12 unidades.</aside>
+</section>
+
+<section class="slide" data-presenter="2">
+  <h2>As duas regras de uma onda válida</h2>
+  <div class="body">
+    <div class="col" style="flex:1">
+      <div class="card"><h3>1. Tamanho dentro dos limites</h3>
+        <p>O total de unidades da onda fica entre o <b>mínimo (LB)</b> e o <b>máximo (UB)</b>.</p></div>
+      <div class="card"><h3>2. Estoque suficiente</h3>
+        <p>Para cada item, o que a onda pede <b>não passa</b> do que os corredores visitados têm.</p></div>
+      <div class="card" style="background:#fef2f2"><p style="font-size:29px"><b style="color:var(--bad)">Inválida:</b> pedidos 3 e 4 só com o corredor 0. O pedido 3 quer 2 unidades do item 2, e o corredor 0 só tem 1.</p></div>
+    </div>
+    <div class="col" style="flex:1.25">
+      <div class="legend"><span><i style="background:var(--accent)"></i>pedido pela onda</span><span><i style="background:#cbd5e1"></i>disponível nos corredores</span></div>
+      <div class="chart" id="fig-stock"></div>
+      <p class="soft" style="font-size:25px">Onda {pedidos 0, 2, 3} com corredores {1, 3, 4}: 12 unidades, todo item coberto.</p>
+    </div>
+  </div>
+  <aside class="notes">A segunda regra é a que dá trabalho: precisa valer item por item. No gráfico, cada par de barras é um item; a barra azul nunca pode passar da cinza. O exemplo vermelho mostra uma onda que quebra a regra.</aside>
+</section>
+
+<section class="slide" data-presenter="2">
+  <h2>O objetivo: unidades por corredor visitado</h2>
+  <div class="body">
+    <div class="col" style="flex:1; justify-content:center">
+      <div class="formula">valor objetivo =
+        <span class="frac"><span>unidades da onda</span><span>corredores visitados</span></span></div>
+      <ul class="points" style="margin-top:12px">
+        <li>Quanto maior, menos caminhada por unidade separada.</li>
+        <li>Não basta pegar muito nem visitar pouco: é a <b>razão</b> entre os dois.</li>
+        <li>No exemplo, o melhor possível é <b>5</b>.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:1.1">
+      <div class="chart" id="fig-ratio-example"></div>
+    </div>
+  </div>
+  <aside class="notes">Três ondas válidas do exemplo. A primeira pega pouco em dois corredores (2,5). A segunda pega o máximo permitido, 12 unidades, mas usa 3 corredores (4). A terceira pega 10 em só 2 corredores e chega a 5, que é o ótimo: o teste do grupo confere todas as combinações e nenhuma passa de 5. Moral: a razão premia equilíbrio.</aside>
+</section>
+
+<section class="slide" data-presenter="2">
+  <h2>Por que é difícil<small>as instâncias reais são enormes</small></h2>
+  <div class="body">
+    <div class="col" style="flex:1.6">
+      <div class="legend"><span><i style="background:var(--set-a)"></i>conjunto a</span><span><i style="background:var(--set-b)"></i>conjunto b</span><span><i style="background:var(--set-x)"></i>conjunto x</span><span>tamanho da bolha = corredores</span></div>
+      <div class="chart" id="fig-scale"></div>
+    </div>
+    <div class="col" style="flex:1; justify-content:center; gap:26px">
+      <div class="stat"><span class="v">68 064</span><span class="l">pedidos na maior instância (x/0014)</span></div>
+      <div class="stat"><span class="v">54 106</span><span class="l">itens diferentes</span></div>
+      <div class="stat"><span class="v">483</span><span class="l">corredores</span></div>
+      <div class="card"><p style="font-size:29px">Cada pedido entra ou não, cada corredor é visitado ou não: as combinações explodem. E temos <b>600 s</b> por instância.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Escala logarítmica: cada marca do eixo é dez vezes a anterior. O conjunto a tem desde instâncias minúsculas até 12 mil pedidos; b e x chegam a dezenas de milhares. Testar todas as combinações, como fizemos no exemplo, é impossível aqui.</aside>
+</section>
+
+<section class="slide" data-presenter="2">
+  <h2>Como o resultado é medido</h2>
+  <div class="body">
+    <div class="col" style="flex:1; justify-content:center">
+      <div class="formula">razão normalizada =
+        <span class="frac"><span>nosso valor objetivo</span><span>melhor conhecido</span></span></div>
+      <ul class="points" style="margin-top:12px">
+        <li>1,0 significa empatar com o melhor resultado já registrado.</li>
+        <li>Somamos a razão nas <b>50 instâncias</b>: o máximo é 50.</li>
+        <li>Solução inválida no verificador oficial vale <b style="color:var(--bad)">zero</b>.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:0.9">
+      <div class="card grow" style="justify-content:center; align-items:center; gap:14px">
+        <p class="soft" style="font-size:34px">Instâncias oficiais</p>
+        <div style="display:flex; gap:26px">
+          <div class="stat" style="align-items:center"><span class="v k-a" style="font-size:120px">20</span><span class="l">conjunto a</span></div>
+          <div class="stat" style="align-items:center"><span class="v k-b" style="font-size:120px">15</span><span class="l">conjunto b</span></div>
+          <div class="stat" style="align-items:center"><span class="v k-x" style="font-size:120px">15</span><span class="l">conjunto x</span></div>
+        </div>
+        <p style="font-size:32px; text-align:center; margin-top:10px">Cada uma tem um <b>melhor conhecido</b> publicado pela organização.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Fechar a formulação: a razão normalizada põe todas as instâncias na mesma escala, então uma instância pequena pesa tanto quanto uma gigante. Passar para o Gustavo, que começa a abordagem.</aside>
+</section>
+
+<!-- ============ BLOCO 3 — ABORDAGEM (parte 1) ============ -->
+
+<section class="slide" data-presenter="3">
+  <h2>A estratégia: sempre ter uma resposta, depois melhorá-la</h2>
+  <div class="body" style="flex-direction:column; gap:30px">
+    <div class="flow" style="flex:1">
+      <div class="step" style="background:#475569"><h3>Piso guloso</h3><p>Uma onda válida simples, em segundos.</p><p style="opacity:.8">garante que nunca ficamos sem resposta</p></div>
+      <div class="arrow">→</div>
+      <div class="step" style="background:var(--phase-one)"><h3>Fase 1 · heurística</h3><p>Busca local guiada por corredores, 8 buscas em paralelo.</p><p style="opacity:.85">até 25% do tempo</p></div>
+      <div class="arrow">→</div>
+      <div class="step" style="background:var(--phase-two)"><h3>Fase 2 · solver</h3><p>Método de Dinkelbach com o CP-SAT (OR-Tools).</p><p style="opacity:.85">o resto do tempo; só pode melhorar</p></div>
+    </div>
+    <div class="col" style="gap:10px">
+      <div class="chart" id="fig-timeline" style="height:170px; flex:none"></div>
+      <p class="soft" style="font-size:25px">Cada melhora é gravada no arquivo de saída na hora: se o tempo acabar, a melhor onda já está salva.</p>
+    </div>
+  </div>
+  <aside class="notes">Decisão registrada no ADR 0001. Só heurística fica longe do ótimo nas grandes; só solver arrisca estourar tempo ou memória. Juntos: a heurística entrega rápido algo bom e o solver usa o resto do tempo para melhorar. A faixa de baixo é a divisão dos 600 s.</aside>
+</section>
+
+<section class="slide" data-presenter="3">
+  <h2>O piso guloso<small>a solução mais simples que sempre funciona</small></h2>
+  <div class="body">
+    <div class="chart" id="fig-greedy" style="flex:1.5"></div>
+    <div class="col" style="flex:1; justify-content:center">
+      <ul class="points">
+        <li><b>1.</b> Considera todos os corredores abertos.</li>
+        <li><b>2.</b> Pega cada pedido que ainda cabe no estoque e no máximo da onda.</li>
+        <li><b>3.</b> Fecha os corredores de que a onda não precisa, começando pelos de menor estoque.</li>
+      </ul>
+      <div class="card"><p style="font-size:29px">Determinístico e rápido. É o ponto de partida de tudo, e a resposta de segurança.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Classe GreedySolver. Não é bom, mas é válido. Ele existe para que nenhuma instância fique sem resposta, mesmo que todo o resto falhe.</aside>
+</section>
+
+<section class="slide" data-presenter="3">
+  <h2>Fase 1: busca guiada por corredores</h2>
+  <div class="body">
+    <div class="col" style="flex:1.05">
+      <div class="chart" id="fig-moves"></div>
+    </div>
+    <div class="col" style="flex:1; justify-content:center">
+      <ul class="points">
+        <li>O que a busca mexe é o <b>conjunto de corredores</b>.</li>
+        <li>A cada passo, sorteia um movimento: <b>abrir</b>, <b>fechar</b> ou <b>trocar</b> um corredor.</li>
+        <li>Com os corredores definidos, os pedidos são escolhidos por uma <b>mochila gulosa</b>: encaixa os pedidos que cabem no estoque, e conserta se ficar abaixo do mínimo.</li>
+        <li>Aceita a mudança <b>só se melhorar</b> a razão.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">Classe AislePhaseOne. A ideia: fixados os corredores, escolher os pedidos é um problema de mochila (encher o estoque disponível com o máximo de unidades). Usamos uma versão gulosa, rápida. Depois, corredores que sobraram sem uso são fechados, o que só melhora a razão.</aside>
+</section>
+
+<section class="slide" data-presenter="3">
+  <h2>O laço da fase 1, no código<small>simplificado de <code>AislePhaseOne.improve</code></small></h2>
+  <div class="body">
+    <pre class="code" style="flex:1.25"><span class="k">while</span> (iteracao &lt; 1000 &amp;&amp; semMelhora &lt; 500 &amp;&amp; temTempo()) {
+    semMelhora++;
+    <span class="c">// sorteia abrir, fechar ou trocar um corredor</span>
+    aplicaMovimento(sorteia(ABRIR, FECHAR, TROCAR));
+
+    <span class="c">// poda: nem o melhor caso bate a melhor onda?</span>
+    <span class="h">maximo = min(UB, estoqueDosCorredores);</span>
+    <span class="h">if (maximo / corredores &lt;= melhor) { desfaz(); continue; }</span>
+
+    pedidos = mochilaGulosaComReparo(estoque);
+    corredores = fechaCorredoresSemUso(pedidos);
+
+    <span class="k">if</span> (razao(pedidos, corredores) &gt; melhor) {
+        melhor = ...;  grava(melhor);  <span class="c">// salva já</span>
+        semMelhora = 0;
+    } <span class="k">else</span> desfaz();
+}</pre>
+    <div class="col" style="flex:0.75; justify-content:center">
+      <div class="card"><h3>Poda</h3><p style="font-size:29px">Antes de rodar a mochila, uma conta rápida diz se o movimento <b>pode</b> melhorar. Se não pode, nem tenta.</p></div>
+      <div class="card"><h3>Parada por iterações</h3><p style="font-size:29px">500 passos sem melhora, nunca por segundos: o resultado não depende da velocidade da máquina.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Destacar a linha amarela: o máximo de unidades possível com aqueles corredores é o menor entre o limite UB e o estoque total. Se nem esse máximo dividido pelos corredores supera a melhor razão, o movimento é descartado sem custo. A parada por iterações é o que garante reprodutibilidade com a semente fixa.</aside>
+</section>
+
+<section class="slide" data-presenter="3">
+  <h2>Corredores ou pedidos? Decidimos medindo<small>fase 1 sozinha, mesma semente, 1000 iterações, 26 instâncias</small></h2>
+  <div class="body">
+    <div class="col" style="flex:2.2">
+      <div class="legend"><span><i style="background:var(--phase-one)"></i>(a) guiada por corredores</span><span><i style="background:#94a3b8"></i>(b) guiada por pedidos</span></div>
+      <div class="chart" id="fig-ab"></div>
+    </div>
+    <div class="col" style="flex:0.8; justify-content:center; gap:24px">
+      <div class="stat"><span class="v k-one">18,93</span><span class="l">soma normalizada, corredores</span></div>
+      <div class="stat"><span class="v" style="color:#64748b">8,24</span><span class="l">soma normalizada, pedidos</span></div>
+      <div class="card"><p style="font-size:29px">Corredores vence em 23 e empata em 3. Pedidos não vence nenhuma.</p></div>
+    </div>
+  </div>
+  <aside class="notes">ADR 0002. A alternativa (b) mexia diretamente no conjunto de pedidos. Rodamos as duas nas mesmas condições: as 20 de a e as 3 maiores de b e de x. A diferença é grande e consistente, então ficou a (a). A (b) segue no código, mas não é usada na entrega.</aside>
+</section>
+
+<section class="slide" data-presenter="3">
+  <h2>Oito buscas em paralelo, resultado reproduzível</h2>
+  <div class="body">
+    <div class="chart" id="fig-restarts" style="flex:1.3"></div>
+    <div class="col" style="flex:1; justify-content:center">
+      <ul class="points">
+        <li>8 buscas partem do mesmo piso, cada uma com sua semente, <b>derivada da semente fixa</b>.</li>
+        <li>No fim, comparamos na ordem 0 a 7: a escolha não depende de qual thread terminou primeiro.</li>
+      </ul>
+      <table class="data" style="margin-top:6px">
+        <tr><th>Parada após</th><th>Soma normalizada</th></tr>
+        <tr><td>250 sem melhora</td><td>19,3272</td></tr>
+        <tr><td><b>500 sem melhora</b></td><td><b>19,3426</b></td></tr>
+        <tr><td>1000 sem melhora</td><td>19,3426</td></tr>
+      </table>
+      <p class="soft" style="font-size:25px">Escolhemos 500: rende o mesmo que 1000 na amostra.</p>
+    </div>
+  </div>
+  <aside class="notes">ADR 0003. Paralelizar aproveita os 8 núcleos da máquina de avaliação sem perder reprodutibilidade. A tabela é a calibração: esperar 1000 passos sem melhora não ganhou nada sobre 500. Passar para o Luiz, que fala do solver.</aside>
+</section>
+
+<!-- ============ BLOCO 4 — ABORDAGEM (parte 2) ============ -->
+
+<section class="slide" data-presenter="4">
+  <h2>Fase 2: o truque de Dinkelbach<small>trocar uma razão difícil por perguntas mais fáceis</small></h2>
+  <div class="body">
+    <div class="col" style="flex:1; justify-content:center">
+      <p>Maximizar uma <b>razão</b> é difícil para um solver. Então fazemos uma pergunta de cada vez:</p>
+      <div class="formula" style="font-size:34px">existe onda com<br><b>unidades − λ × corredores &gt; 0</b> ?</div>
+      <ul class="points">
+        <li><b>Sim:</b> achamos uma onda com razão maior que λ. Ela vira o novo λ.</li>
+        <li><b>Não:</b> nenhuma onda supera λ; ele é o ótimo.</li>
+        <li>λ começa no resultado da fase 1.</li>
+      </ul>
+    </div>
+    <div class="chart" id="fig-dinkel-idea" style="flex:1"></div>
+  </div>
+  <aside class="notes">λ é só "a melhor razão que temos até agora". A expressão unidades menos λ vezes corredores é positiva exatamente quando a razão passa de λ. Essa pergunta é linear, e solvers lidam bem com problemas lineares. Repetimos até a resposta ser não, ou o tempo acabar. A figura mostra λ subindo a cada pergunta respondida com sim.</aside>
+</section>
+
+<section class="slide" data-presenter="4">
+  <h2>Dinkelbach na prática: a maior instância (x/0014)<small>valores reais do log da calibração da fase 2</small></h2>
+  <div class="body">
+    <div class="chart" id="fig-lambda" style="flex:1.7"></div>
+    <div class="col" style="flex:1; justify-content:center; gap:22px">
+      <div class="stat"><span class="v k-one">186,3</span><span class="l">fim da fase 1 · 123 corredores</span></div>
+      <div class="stat"><span class="v k-two">904,3</span><span class="l">fim da fase 2 · 7 corredores</span></div>
+      <div class="card"><p style="font-size:29px">A razão quase <b>quintuplica</b>. O solver troca muitos corredores por poucos, bem escolhidos.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Cada ponto é uma melhora encontrada pelo CP-SAT. A primeira chamada leva de 186 a 639; a segunda, a 813 e a 904. As chamadas 3 e 4 não melhoram mais. A linha pontilhada é o melhor conhecido, 1633,7: ainda há distância, e falamos disso nos resultados.</aside>
+</section>
+
+<section class="slide" data-presenter="4">
+  <h2>O modelo que o solver recebe<small>simplificado de <code>DinkelbachSolver</code></small></h2>
+  <div class="body">
+    <div class="col" style="flex:1; justify-content:center">
+      <div class="card"><h3>Decisões sim/não</h3><p style="font-size:29px">Uma por pedido (entra?) e uma por corredor (visita?).</p></div>
+      <div class="card"><h3>Regras</h3><p style="font-size:29px">Unidades entre LB e UB, pelo menos um corredor, e para cada item: pedido ≤ estoque visitado.</p></div>
+      <div class="card"><h3>Só números inteiros</h3><p style="font-size:29px">λ é guardado como fração p/q; multiplicamos tudo por q para o solver não lidar com decimais.</p></div>
+    </div>
+    <pre class="code" style="flex:1.2"><span class="c">// λ = p / q, a melhor razão até agora</span>
+maximize(
+    q × unidadesDaOnda − p × corredoresVisitados
+);
+
+<span class="c">// a melhor onda conhecida é a dica inicial</span>
+dica(melhorOnda);
+
+<span class="k">for</span> (cada solução encontrada) {
+    <span class="k">if</span> (razao &gt; λ) {
+        grava(solução);    <span class="c">// na hora</span>
+        λ = razao;
+    }
+}
+<span class="c">// cada chamada usa 50% do tempo restante</span></pre>
+  </div>
+  <aside class="notes">As regras não mudam entre as perguntas; só o objetivo muda com λ. Por isso montamos o modelo uma vez só. Pedidos que nunca cabem em onda nenhuma ficam de fora do modelo. Toda solução que o solver encontra no meio do caminho é verificada e, se melhor, gravada na hora.</aside>
+</section>
+
+<section class="slide" data-presenter="4">
+  <h2>Segurança: a fase 2 nunca piora o resultado</h2>
+  <div class="body">
+    <div class="chart" id="fig-child" style="flex:1.35"></div>
+    <div class="col" style="flex:1; justify-content:center">
+      <ul class="points">
+        <li>O solver roda num <b>processo separado</b>. Se ele travar, ficar sem memória ou faltar a biblioteca, o programa principal segue com a fase 1.</li>
+        <li>Uma onda só substitui a atual se for <b>válida e estritamente melhor</b>.</li>
+        <li>Os últimos <b>15 s</b> ficam reservados só para gravar e sair.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">ADR 0001 e 0004. Como solução inválida vale zero, todo o projeto foi pensado para nunca perder a melhor resposta. Cada gravação é atômica: o arquivo nunca fica pela metade.</aside>
+</section>
+
+<section class="slide" data-presenter="4">
+  <h2>Fase 1 × fase 2 nas 50 instâncias<small>razão normalizada ao fim de cada fase, mesma rodada</small></h2>
+  <div class="body" style="flex-direction:column; gap:10px">
+    <div style="display:flex; gap:48px; align-items:flex-end">
+      <div class="legend"><span><i style="background:var(--phase-one)"></i>fim da fase 1</span><span><i style="background:var(--phase-two)"></i>fim da fase 2</span></div>
+      <div class="stat"><span class="v k-one" style="font-size:44px">37,39</span><span class="l">soma, fase 1</span></div>
+      <div class="stat"><span class="v k-two" style="font-size:44px">44,95</span><span class="l">soma, fase 2</span></div>
+      <div class="stat"><span class="v" style="font-size:44px">34</span><span class="l">instâncias melhoradas</span></div>
+    </div>
+    <div class="chart" id="fig-phases"></div>
+  </div>
+  <aside class="notes">ADR 0004: mantivemos a fase 2 porque ela melhora tanto em a quanto em b e x, sem piorar nenhuma instância. Onde a barra laranja já chega a 1, a fase 2 não tem o que fazer. O maior salto é nas grandes, à direita de b e de x. Passar para o Pietro, com os resultados finais.</aside>
+</section>
+
+<!-- ============ BLOCO 5 — RESULTADOS ============ -->
+
+<section class="slide" data-presenter="5">
+  <h2>Resultado final contra o melhor conhecido</h2>
+  <div class="body">
+    <div class="col" style="flex:0.75; justify-content:center; gap:26px">
+      <div class="big-number">44,95<small> / 50</small></div>
+      <p class="soft" style="font-size:26px">soma das razões normalizadas</p>
+      <div style="display:flex; gap:34px">
+        <div class="stat"><span class="v">28</span><span class="l">empatam com o<br>melhor conhecido</span></div>
+        <div class="stat"><span class="v">38</span><span class="l">ficam a menos<br>de 5% dele</span></div>
+        <div class="stat"><span class="v" style="color:var(--good)">50</span><span class="l">válidas no<br>verificador oficial</span></div>
+      </div>
+    </div>
+    <div class="col" style="flex:1.35">
+      <div class="chart" id="fig-final"></div>
+    </div>
+  </div>
+  <aside class="notes">Números de docs/resultados.md, recalculados pelo checker oficial. Todas as 50 soluções são válidas, então nenhuma vale zero. O gráfico mostra a razão de cada instância; a linha em 1 é o melhor conhecido.</aside>
+</section>
+
+<section class="slide" data-presenter="5">
+  <h2>Por conjunto de instâncias</h2>
+  <div class="body" style="display:grid; grid-template-columns:repeat(3,1fr); gap:26px" id="per-set"></div>
+  <aside class="notes">O conjunto a fica quase no máximo: 19,87 de 20. Em b e x, as instâncias pequenas e médias também empatam ou chegam perto; o que derruba a soma são as gigantes, que vêm no próximo slide.</aside>
+</section>
+
+<section class="slide" data-presenter="5">
+  <h2>Onde ainda ficamos longe<small>as 11 maiores instâncias, com mais de 20 mil pedidos</small></h2>
+  <div class="body">
+    <div class="col" style="flex:1.7">
+      <div class="legend"><span><i style="background:var(--phase-one)"></i>fase 1</span><span><i style="background:var(--phase-two)"></i>fase 2 (final)</span><span><i style="background:none; border:3px solid var(--best)"></i>melhor conhecido</span></div>
+      <div class="chart" id="fig-gap"></div>
+    </div>
+    <div class="col" style="flex:1; justify-content:center">
+      <ul class="points">
+        <li>Nessas, chegamos a <b>41% a 68%</b> do melhor conhecido.</li>
+        <li>O solver não consegue provar o ótimo a tempo.</li>
+        <li>O gargalo <b>não</b> é montar o modelo: leva cerca de 1 s e usa 7% do limite.</li>
+        <li>As duas primeiras chamadas trazem quase todo o ganho.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">Ser honesto aqui: as grandes são o ponto fraco. A fase 2 multiplica o resultado da fase 1 por 2 a quase 5 vezes, mas ainda não alcança o melhor conhecido. A calibração mostrou que o limite é a capacidade do solver nessas instâncias, não o tempo de montar o modelo.</aside>
+</section>
+
+<section class="slide" data-presenter="5">
+  <h2>Conclusões</h2>
+  <div class="body" style="display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:24px">
+    <div class="card roomy"><h3 style="color:var(--good)">✓ Sempre válido</h3><p>50 de 50 soluções aprovadas pelo verificador oficial. Piso guloso, gravação a cada melhora e reserva final garantem isso.</p></div>
+    <div class="card roomy"><h3 style="color:var(--accent)">✓ Duas fases se completam</h3><p>A heurística dá rápido uma boa onda; o solver sobe a soma de 37,39 para 44,95.</p></div>
+    <div class="card roomy"><h3>✓ Decisões medidas</h3><p>Corredores × pedidos, parada, manter a fase 2: cada escolha veio de um experimento registrado.</p></div>
+    <div class="card roomy"><h3 style="color:var(--bad)">△ Limitação</h3><p>As instâncias gigantes de b e x ficam em 41–68% do melhor conhecido. É onde há mais a ganhar.</p></div>
+  </div>
+  <aside class="notes">Resumir em uma frase cada quadro. Reforçar a reprodutibilidade: a semente é fixa no código e as 50 soluções estão versionadas no repositório.</aside>
+</section>
+
+<section class="slide" data-presenter="5">
+  <div class="body" style="flex-direction:column; align-items:center; justify-content:center; gap:30px">
+    <h1 style="margin:0; font-size:150px; letter-spacing:-3px">Obrigado!</h1>
+    <p style="font-size:48px" class="soft">Perguntas?</p>
+    <div style="display:flex; gap:90px; margin-top:40px">
+      <div class="stat" style="align-items:center"><span class="v" style="font-size:96px">44,95</span><span class="l" style="font-size:28px">de 50 na soma normalizada</span></div>
+      <div class="stat" style="align-items:center"><span class="v" style="font-size:96px; color:var(--good)">50/50</span><span class="l" style="font-size:28px">soluções válidas</span></div>
+      <div class="stat" style="align-items:center"><span class="v k-two" style="font-size:96px">+7,56</span><span class="l" style="font-size:28px">ganho da fase 2 sobre a fase 1</span></div>
+    </div>
+  </div>
+  <aside class="notes">Abrir para perguntas. Slides de apoio ficam no repositório: docs/resultados.md, docs/adr e docs/experimentos.</aside>
+</section>
+
+<div id="footer"><span class="who"></span><span class="block"></span><div class="bar"><div></div></div><span class="num"></span></div>
+</div>
+<div id="notes"></div>
+<div id="help">← → navegar · N notas · F tela cheia</div>
+
+<script>
+// Who presents each part. Fill in the names before the presentation.
+const PRESENTERS = [
+  { name: "Bruno Rocha", part: "Formulação I", minutes: "3:30", color: "var(--p1)", topic: "O cenário, os elementos e as decisões" },
+  { name: "Lucas Kaue", part: "Formulação II", minutes: "3:00", color: "var(--p2)", topic: "Exemplo, regras, objetivo e escala" },
+  { name: "Gustavo Borges", part: "Abordagem I", minutes: "3:15", color: "var(--p3)", topic: "Estratégia, piso guloso e fase 1" },
+  { name: "Luiz Hermano", part: "Abordagem II", minutes: "3:15", color: "var(--p4)", topic: "Fase 2: Dinkelbach e o solver" },
+  { name: "Pietro Prauchner", part: "Resultados", minutes: "3:00", color: "var(--p5)", topic: "Resultados e conclusões" },
+];
+
+// Source: docs/resultados.csv (rodada benchmark-v1): [instance, objective, best_known, phase_one, phase_two].
+const RESULTS = [
+  ["a/01",15,15,15,15],["a/02",2,2,2,2],["a/03",12,12,12,12],["a/04",3.5,3.5,3.5,3.5],
+  ["a/05",177.875,177.875,160.3,177.875],["a/06",691,691,691,691],["a/07",392.25,392.25,390.5,392.25],
+  ["a/08",162.9412,162.9412,161.8235,162.9412],["a/09",4.4167,4.4167,4.2308,4.4167],
+  ["a/10",16.5905,17.1122,15.0531,16.5905],["a/11",15.6338,16.85,13.0515,15.6338],["a/12",11.25,11.25,9.5,11.25],
+  ["a/13",116.6923,117.3846,80.1786,116.6923],["a/14",177,181.6364,99,177],["a/15",149.3333,149.3333,100.6154,149.3333],
+  ["a/16",85,85,85,85],["a/17",36.5,36.5,36.5,36.5],["a/18",117.2,117.2,117.2,117.2],["a/19",202,202,202,202],["a/20",5,5,5,5],
+  ["b/01",631.5,631.5,631.5,631.5],["b/02",180.6364,180.6364,179.9091,180.6364],["b/03",149.6,149.6,149.6,149.6],
+  ["b/04",155.6667,155.9412,155.6667,155.6667],["b/05",368,368,365.6667,368],["b/06",83.3889,84.0278,82.0263,83.3889],
+  ["b/07",108,108,108,108],["b/08",221.2727,227.1,174.4118,221.2727],["b/09",82.5,82.5,66.9444,82.5],
+  ["b/10",440,444,92.6832,440],["b/11",418.4737,898.8,169.0354,418.4737],["b/12",292.0909,567.6364,124.3495,292.0909],
+  ["b/13",443.8824,757,167.3879,443.8824],["b/14",541.5714,885.1667,168.6446,541.5714],["b/15",161.1333,166.1429,122.4643,161.1333],
+  ["x/01",70.1875,70.8485,69.0294,70.1875],["x/02",217.6667,217.6667,216,217.6667],["x/03",667.6667,667.6667,667.3333,667.6667],
+  ["x/04",202.75,202.75,202.75,202.75],["x/05",628.6667,628.6667,624.6667,628.6667],["x/06",191.5,191.8571,186.7143,191.5],
+  ["x/07",115.1538,115.1538,70.9333,115.1538],["x/08",296.96,438.2222,105.2,296.96],["x/09",439.5455,819.875,172.6396,439.5455],
+  ["x/10",514.625,964.625,162.1685,514.625],["x/11",697,1060,185.4567,697],["x/12",835.8889,1339.6667,229.2857,835.8889],
+  ["x/13",438.6176,1060.7143,222.0709,438.6176],["x/14",904.2857,1633.6667,186.3252,904.2857],["x/15",263.9091,263.9091,263.9091,263.9091],
+];
+
+// Source: docs/experimentos/fase1-a-x-b.csv: [instance, aisles_ratio, orders_ratio].
+const AB = [
+  ["a/01",1,0.6133],["a/02",1,1],["a/03",0.9375,0.6667],["a/04",1,1],["a/05",0.9012,0.2288],["a/06",1,0.0531],
+  ["a/07",0.9439,0.076],["a/08",0.9931,0.281],["a/09",0.9579,0.8984],["a/10",0.8797,0.371],["a/11",0.7548,0.5187],
+  ["a/12",0.8,0.4807],["a/13",0.6502,0.1116],["a/14",0.5351,0.1142],["a/15",0.5762,0.0731],["a/16",0.9647,0.117],
+  ["a/17",0.9452,0.1498],["a/18",1,0.1448],["a/19",1,0.0618],["a/20",1,1],
+  ["b/11",0.1881,0.046],["b/13",0.2192,0.055],["b/14",0.1905,0.049],["x/12",0.1712,0.0453],["x/13",0.2094,0.0557],["x/14",0.1141,0.0297],
+];
+
+// Source: first line of each datasets/<set>/instance_*.txt: [instance, orders, items, aisles].
+const SIZES = [
+  ["a/01",61,155,116],["a/02",7,7,33],["a/03",82,246,124],["a/04",16,59,91],["a/05",2625,6407,161],["a/06",10341,7089,184],
+  ["a/07",8320,5747,180],["a/08",2185,5831,168],["a/09",70,222,304],["a/10",1602,3689,383],["a/11",1029,2784,375],
+  ["a/12",133,337,342],["a/13",8375,7525,413],["a/14",12402,10974,413],["a/15",7367,6633,402],["a/16",1108,1051,88],
+  ["a/17",417,411,83],["a/18",2682,2309,90],["a/19",2257,2104,134],["a/20",5,5,5],
+  ["b/01",11321,7675,185],["b/02",2162,5922,165],["b/03",2070,5617,164],["b/04",2448,6271,163],["b/05",6468,4959,179],
+  ["b/06",1857,4982,165],["b/07",1841,1621,165],["b/08",12334,10365,398],["b/09",5581,4990,417],["b/10",14952,13510,482],
+  ["b/11",45112,37820,482],["b/12",28263,24432,483],["b/13",38214,32604,483],["b/14",38202,32238,483],["b/15",11541,9905,398],
+  ["x/01",1949,4608,164],["x/02",2942,2485,168],["x/03",11330,7399,180],["x/04",2732,6544,172],["x/05",11024,7365,182],
+  ["x/06",2704,6523,168],["x/07",8725,7715,418],["x/08",20364,17991,482],["x/09",39701,33994,483],["x/10",44193,36991,482],
+  ["x/11",38657,32534,483],["x/12",52322,43088,483],["x/13",49992,41228,483],["x/14",68064,54106,483],["x/15",2839,6763,171],
+];
+
+// Paper example (PaperExampleTest): rows are orders / aisles, columns are items 0..4.
+const EX_ORDERS = [[3,0,1,0,0],[0,1,0,1,0],[0,0,1,0,2],[1,0,2,1,1],[0,1,0,0,0]];
+const EX_AISLES = [[2,1,1,0,1],[2,1,2,0,1],[0,2,0,1,2],[2,1,0,1,1],[0,1,2,1,2]];
+
+// Source: docs/experimentos/fase2-calibracao/x_instance_0014.log: [label, ratio, aisles].
+const LAMBDA_X14 = [["fim da fase 1",186.33,123],["chamada 1",638.89,18],["chamada 2",813.2,10],["chamada 2",904.29,7]];
+
+const SET_COLOR = { a: "var(--set-a)", b: "var(--set-b)", x: "var(--set-x)" };
+const fmt = (value, digits = 2) => value.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
+/* ---------- SVG helpers ---------- */
+function svg(width, height, inner) {
+  return `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">${inner}</svg>`;
+}
+function text(x, y, content, opts = {}) {
+  const { size = 20, fill = "var(--ink-soft)", anchor = "middle", weight = 400, rotate } = opts;
+  const transform = rotate ? ` transform="rotate(${rotate} ${x} ${y})"` : "";
+  return `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="${anchor}" font-weight="${weight}"${transform}>${content}</text>`;
+}
+function mount(id, width, height, inner) {
+  document.getElementById(id).innerHTML = svg(width, height, inner);
+}
+
+/** Grouped vertical bars for instances grouped by set (a/b/x), with a reference line at 1. */
+function instanceBars(id, rows, series, opts = {}) {
+  const width = opts.width || 1500, height = opts.height || 560;
+  const left = 70, right = 10, top = 16, bottom = 78;
+  const plotW = width - left - right, plotH = height - top - bottom;
+  const band = plotW / rows.length;
+  const barW = (band * 0.78) / series.length;
+  const max = opts.max || 1;
+  const y = (v) => top + plotH * (1 - Math.min(v, max) / max);
+  let out = "";
+  for (const tick of [0, 0.25, 0.5, 0.75, 1]) {
+    out += `<line x1="${left}" x2="${width - right}" y1="${y(tick)}" y2="${y(tick)}" stroke="var(--line)" stroke-width="${tick === 1 ? 0 : 1}"/>`;
+    out += text(left - 12, y(tick) + 7, fmt(tick, 2), { anchor: "end", size: 18 });
+  }
+  rows.forEach((row, i) => {
+    const x0 = left + band * i + band * 0.11;
+    series.forEach((s, j) => {
+      const v = s.value(row);
+      out += `<rect x="${x0 + j * barW}" y="${y(v)}" width="${barW - 1}" height="${top + plotH - y(v)}" rx="2" fill="${s.color(row)}"/>`;
+    });
+    if (opts.labels !== false) {
+      out += text(left + band * (i + 0.5), top + plotH + 24, row[0].slice(2), { size: rows.length > 30 ? 13 : 18 });
+    }
+  });
+  out += `<line x1="${left}" x2="${width - right}" y1="${y(1)}" y2="${y(1)}" stroke="var(--best)" stroke-width="2.5" stroke-dasharray="8 6"/>`;
+  out += text(width - right, y(1) - 8, "melhor conhecido", { anchor: "end", size: 18, fill: "var(--ink)" });
+  // Set brackets under the labels.
+  for (const set of ["a", "b", "x"]) {
+    const idx = rows.map((r, i) => (r[0][0] === set ? i : -1)).filter((i) => i >= 0);
+    if (!idx.length) continue;
+    const x1 = left + band * idx[0] + 4, x2 = left + band * (idx[idx.length - 1] + 1) - 4;
+    out += `<rect x="${x1}" y="${top + plotH + 40}" width="${x2 - x1}" height="8" rx="4" fill="${SET_COLOR[set]}"/>`;
+    out += text((x1 + x2) / 2, top + plotH + 72, `conjunto ${set}`, { size: 20, fill: SET_COLOR[set], weight: 700 });
+  }
+  mount(id, width, height, out);
+}
+
+/* ---------- Figures ---------- */
+function drawWarehouse(id, width, height, visited, opts = {}) {
+  const aisles = 8, aisleW = (width - 120) / aisles, rackH = height - 170, top = 70;
+  const palette = ["#f59e0b", "#10b981", "#6366f1", "#ef4444", "#06b6d4", "#a855f7"];
+  let out = "";
+  for (let a = 0; a < aisles; a++) {
+    const x = 60 + a * aisleW;
+    const on = visited.includes(a);
+    out += `<rect x="${x + 12}" y="${top}" width="${aisleW - 24}" height="${rackH}" rx="10" fill="${on ? "#eff6ff" : "#f8fafc"}" stroke="${on ? "var(--accent)" : "#e2e8f0"}" stroke-width="${on ? 4 : 2}"/>`;
+    for (let s = 0; s < 7; s++) {
+      const color = palette[(a * 3 + s * 5) % palette.length];
+      out += `<rect x="${x + 28}" y="${top + 18 + s * (rackH - 30) / 7}" width="${aisleW - 56}" height="${(rackH - 30) / 7 - 14}" rx="5" fill="${color}" opacity="${on ? 0.9 : 0.3}"/>`;
+    }
+    out += text(x + aisleW / 2, top - 16, a + 1, { size: 28, fill: on ? "var(--accent)" : "var(--ink-faint)", weight: on ? 800 : 400 });
+  }
+  out += text(60, 24, "corredores", { size: 22, anchor: "start" });
+  // Picker path: along the bottom, up and down only the visited aisles.
+  const baseY = top + rackH + 50;
+  let path = `M 30 ${baseY}`;
+  for (const a of visited) {
+    const cx = 60 + a * aisleW + aisleW;
+    path += ` L ${cx} ${baseY} L ${cx} ${top + 20} L ${cx} ${baseY}`;
+  }
+  path += ` L ${width - 30} ${baseY}`;
+  out += `<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linejoin="round" stroke-dasharray="14 9"/>`;
+  out += `<circle cx="30" cy="${baseY}" r="16" fill="var(--accent)"/>` + text(30, baseY + 46, "separador", { size: 20, fill: "var(--accent)", weight: 700, anchor: "start" });
+  mount(id, width, height, out);
+}
+
+function drawAgenda() {
+  const total = PRESENTERS.reduce((sum, p) => sum + toSeconds(p.minutes), 0);
+  const box = document.getElementById("agenda");
+  box.innerHTML = PRESENTERS.map((p, i) => `
+    <div style="display:flex; align-items:center; gap:26px; flex:1">
+      <div style="width:76px; height:76px; border-radius:50%; background:${p.color}; color:#fff; display:flex; align-items:center; justify-content:center; font-size:38px; font-weight:800; flex:none">${i + 1}</div>
+      <div style="width:420px; flex:none"><div style="font-size:34px; font-weight:700">${p.part}</div><div style="font-size:24px; color:var(--ink-soft)">${p.name}</div></div>
+      <div style="flex:1; display:flex; align-items:center; gap:18px">
+        <div style="height:46px; width:${(toSeconds(p.minutes) / total) * 100 * 3.2}%; background:${p.color}; border-radius:10px; opacity:.85"></div>
+        <span style="font-size:26px; font-weight:700">${p.minutes}</span>
+        <span style="font-size:24px; color:var(--ink-soft)">${p.topic}</span>
+      </div>
+    </div>`).join("") +
+    `<p class="soft" style="font-size:24px">Formulação do problema: partes 1 e 2, cerca de 6 min 30 s.</p>`;
+}
+function toSeconds(mmss) { const [m, s] = mmss.split(":").map(Number); return m * 60 + s; }
+
+function drawExampleTables() {
+  const shade = (q, max) => (q === 0 ? "#f8fafc" : `rgba(29,78,216,${0.18 + 0.6 * q / max})`);
+  const table = (rows, label, highlight) => `<table class="grid"><tr><th></th>${[0,1,2,3,4].map((i) => `<th>item ${i}</th>`).join("")}</tr>` +
+    rows.map((r, i) => `<tr class="${highlight.includes(i) ? "pick" : ""}"><th style="text-align:right">${label} ${i}</th>${r.map((q) => `<td style="background:${shade(q, 3)}; color:${q >= 2 ? "#fff" : "var(--ink)"}">${q || ""}</td>`).join("")}</tr>`).join("") + "</table>";
+  document.getElementById("tbl-orders").innerHTML = table(EX_ORDERS, "pedido", []);
+  document.getElementById("tbl-aisles").innerHTML = table(EX_AISLES, "corredor", []);
+}
+
+function drawStock() {
+  const orders = [0, 2, 3], aisles = [1, 3, 4];
+  const demand = [0,1,2,3,4].map((it) => orders.reduce((s, o) => s + EX_ORDERS[o][it], 0));
+  const supply = [0,1,2,3,4].map((it) => aisles.reduce((s, a) => s + EX_AISLES[a][it], 0));
+  const width = 860, height = 520, left = 60, bottom = 60, top = 20, plotH = height - top - bottom, max = 6;
+  const band = (width - left - 10) / 5, y = (v) => top + plotH * (1 - v / max);
+  let out = "";
+  for (let t = 0; t <= max; t += 2) {
+    out += `<line x1="${left}" x2="${width}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/>` + text(left - 12, y(t) + 7, t, { anchor: "end", size: 20 });
+  }
+  for (let it = 0; it < 5; it++) {
+    const x = left + band * it + band * 0.15, w = band * 0.33;
+    out += `<rect x="${x}" y="${y(demand[it])}" width="${w}" height="${plotH + top - y(demand[it])}" rx="4" fill="var(--accent)"/>`;
+    out += `<rect x="${x + w + 6}" y="${y(supply[it])}" width="${w}" height="${plotH + top - y(supply[it])}" rx="4" fill="#cbd5e1"/>`;
+    out += text(x + w / 2, y(demand[it]) - 8, demand[it], { size: 22, fill: "var(--accent)", weight: 700 });
+    out += text(x + w * 1.5 + 6, y(supply[it]) - 8, supply[it], { size: 22, fill: "var(--ink-soft)", weight: 700 });
+    out += text(left + band * (it + 0.5), height - 22, `item ${it}`, { size: 22 });
+  }
+  mount("fig-stock", width, height, out);
+}
+
+function drawRatioExample() {
+  const waves = [
+    { label: "pedidos 0, 4", aisles: 2, units: 5 },
+    { label: "pedidos 0, 2, 3", aisles: 3, units: 12 },
+    { label: "pedidos 0, 1, 2, 4", aisles: 2, units: 10 },
+  ];
+  const width = 820, height = 690, rowH = 230;
+  let out = "";
+  waves.forEach((w, i) => {
+    const y = 10 + i * rowH, ratio = w.units / w.aisles, best = ratio === 5;
+    out += text(0, y + 32, w.label, { anchor: "start", size: 32, fill: "var(--ink)", weight: 700 });
+    out += text(0, y + 68, `${w.units} unidades ÷ ${w.aisles} corredores`, { anchor: "start", size: 26 });
+    for (let u = 0; u < w.units; u++) {
+      out += `<rect x="${u * 44}" y="${y + 86}" width="38" height="38" rx="7" fill="${best ? "var(--good)" : "#93c5fd"}"/>`;
+    }
+    for (let a = 0; a < w.aisles; a++) {
+      out += `<rect x="${a * 44}" y="${y + 134}" width="38" height="64" rx="7" fill="none" stroke="var(--ink-soft)" stroke-width="3"/>`;
+    }
+    out += text(width - 10, y + 150, fmt(ratio, 1).replace(",0", ""), { anchor: "end", size: 96, weight: 800, fill: best ? "var(--good)" : "var(--ink)" });
+    if (best) out += text(width - 10, y + 192, "ótimo", { anchor: "end", size: 28, fill: "var(--good)", weight: 700 });
+  });
+  mount("fig-ratio-example", width, height, out);
+}
+
+function drawScale() {
+  const width = 1000, height = 640, left = 90, right = 30, top = 20, bottom = 70;
+  const lx = (v) => left + (Math.log10(v) - 0.5) / (5 - 0.5) * (width - left - right);
+  const ly = (v) => top + (1 - (Math.log10(v) - 0.5) / (5 - 0.5)) * (height - top - bottom);
+  let out = "";
+  for (const t of [10, 100, 1000, 10000, 100000]) {
+    out += `<line x1="${lx(t)}" x2="${lx(t)}" y1="${top}" y2="${height - bottom}" stroke="var(--line)"/>` + text(lx(t), height - bottom + 30, t.toLocaleString("pt-BR"), { size: 20 });
+    out += `<line x1="${left}" x2="${width - right}" y1="${ly(t)}" y2="${ly(t)}" stroke="var(--line)"/>` + text(left - 12, ly(t) + 7, t.toLocaleString("pt-BR"), { size: 20, anchor: "end" });
+  }
+  out += text((left + width) / 2, height - 10, "pedidos", { size: 22, fill: "var(--ink)" });
+  out += text(24, (top + height - bottom) / 2, "itens", { size: 22, fill: "var(--ink)", rotate: -90 });
+  for (const [id, orders, items, aisles] of SIZES) {
+    out += `<circle cx="${lx(orders)}" cy="${ly(items)}" r="${5 + Math.sqrt(aisles) * 0.9}" fill="${SET_COLOR[id[0]]}" fill-opacity="0.55" stroke="${SET_COLOR[id[0]]}" stroke-width="2"/>`;
+  }
+  out += text(lx(68064) - 14, ly(54106) - 28, "x/0014", { size: 22, fill: "var(--set-x)", weight: 700, anchor: "end" });
+  out += text(lx(5) + 10, ly(5) - 22, "exemplo (5×5)", { size: 20, fill: "var(--set-a)", weight: 700, anchor: "start" });
+  mount("fig-scale", width, height, out);
+}
+
+function drawTimeline() {
+  const width = 1500, height = 170, left = 10, right = 10, scale = (width - left - right) / 600;
+  const parts = [
+    { from: 0, to: 150, color: "var(--phase-one)", label: "fase 1 · até 150 s" },
+    { from: 150, to: 585, color: "var(--phase-two)", label: "fase 2 · até 585 s" },
+    { from: 585, to: 600, color: "#475569", label: "" },
+  ];
+  let out = "";
+  for (const p of parts) {
+    out += `<rect x="${left + p.from * scale}" y="30" width="${(p.to - p.from) * scale - 3}" height="70" rx="10" fill="${p.color}"/>`;
+    if (p.label) out += text(left + (p.from + p.to) / 2 * scale, 75, p.label, { size: 26, fill: "#fff", weight: 700 });
+  }
+  out += text(left + 592 * scale, 140, "15 s: gravar e sair", { size: 20, anchor: "end" });
+  for (const t of [0, 150, 300, 450, 600]) out += text(left + t * scale, 20, `${t} s`, { size: 18, anchor: t === 0 ? "start" : t === 600 ? "end" : "middle" });
+  mount("fig-timeline", width, height, out);
+}
+
+function drawGreedy() {
+  const width = 900, height = 600, colW = 280;
+  const steps = [
+    { title: "todos abertos", open: [0,1,2,3,4,5], orders: 0 },
+    { title: "enche de pedidos", open: [0,1,2,3,4,5], orders: 9 },
+    { title: "fecha os inúteis", open: [1,2,4], orders: 9 },
+  ];
+  let out = "";
+  steps.forEach((s, i) => {
+    const x0 = i * (colW + 30);
+    out += text(x0 + colW / 2, 34, `${i + 1}. ${s.title}`, { size: 26, fill: "var(--ink)", weight: 700 });
+    for (let a = 0; a < 6; a++) {
+      const on = s.open.includes(a);
+      out += `<rect x="${x0 + 10 + a * 45}" y="60" width="36" height="300" rx="7" fill="${on ? "#dbeafe" : "#f1f5f9"}" stroke="${on ? "var(--accent)" : "#e2e8f0"}" stroke-width="3"/>`;
+    }
+    for (let o = 0; o < 12; o++) {
+      const got = o < s.orders;
+      out += `<rect x="${x0 + 10 + (o % 4) * 68}" y="${400 + Math.floor(o / 4) * 58}" width="58" height="46" rx="8" fill="${got ? "var(--good)" : "#f1f5f9"}" stroke="${got ? "none" : "#cbd5e1"}" stroke-width="2"/>`;
+    }
+    if (i < 2) out += text(x0 + colW + 15, 220, "→", { size: 44, fill: "var(--ink-faint)" });
+  });
+  out += text(width / 2, 590, "colunas = corredores abertos · caixas verdes = pedidos na onda", { size: 20 });
+  mount("fig-greedy", width, height, out);
+}
+
+function drawMoves() {
+  const width = 760, height = 660, rowH = 210;
+  const moves = [
+    { name: "abrir", before: [1,0,1,0,0,1,0], after: [1,0,1,1,0,1,0], changed: [3] },
+    { name: "fechar", before: [1,0,1,0,0,1,0], after: [1,0,0,0,0,1,0], changed: [2] },
+    { name: "trocar", before: [1,0,1,0,0,1,0], after: [1,0,1,0,1,0,0], changed: [4,5] },
+  ];
+  let out = "";
+  moves.forEach((m, i) => {
+    const y = 10 + i * rowH;
+    out += text(0, y + 40, m.name, { anchor: "start", size: 32, fill: "var(--phase-one)", weight: 800 });
+    [m.before, m.after].forEach((state, k) => {
+      const x0 = 160 + k * 320;
+      state.forEach((on, a) => {
+        const hot = k === 1 && m.changed.includes(a);
+        out += `<rect x="${x0 + a * 38}" y="${y + 70}" width="30" height="110" rx="6" fill="${on ? "#fde68a" : "#f1f5f9"}" stroke="${hot ? "var(--bad)" : on ? "var(--phase-one)" : "#e2e8f0"}" stroke-width="${hot ? 5 : 3}"/>`;
+      });
+    });
+    out += text(160 + 270 + 22, y + 140, "→", { size: 44, fill: "var(--ink-faint)" });
+  });
+  out += text(160 + 130, height - 6, "antes", { size: 22 }) + text(160 + 450, height - 6, "depois", { size: 22 });
+  mount("fig-moves", width, height, out);
+}
+
+function drawAB() {
+  instanceBars("fig-ab", AB, [
+    { value: (r) => r[1], color: () => "var(--phase-one)" },
+    { value: (r) => r[2], color: () => "#94a3b8" },
+  ], { width: 1150, height: 640 });
+}
+
+function drawRestarts() {
+  const width = 860, height = 620;
+  let out = "";
+  out += `<rect x="10" y="250" width="150" height="110" rx="14" fill="#475569"/>` + text(85, 300, "piso", { size: 26, fill: "#fff", weight: 700 }) + text(85, 334, "guloso", { size: 26, fill: "#fff", weight: 700 });
+  for (let k = 0; k < 8; k++) {
+    const y = 30 + k * 70;
+    out += `<path d="M160 305 C 220 305, 220 ${y + 25}, 260 ${y + 25}" fill="none" stroke="#cbd5e1" stroke-width="3"/>`;
+    out += `<rect x="260" y="${y}" width="380" height="54" rx="10" fill="var(--phase-one)" opacity="${k === 3 ? 1 : 0.6}"/>`;
+    out += text(278, y + 36, `busca ${k} · semente ${k === 0 ? "fixa" : "derivada"}`, { size: 24, fill: "#fff", anchor: "start", weight: 700 });
+    out += `<path d="M640 ${y + 25} C 680 ${y + 25}, 680 305, 700 305" fill="none" stroke="#cbd5e1" stroke-width="3"/>`;
+  }
+  out += `<rect x="700" y="235" width="155" height="140" rx="14" fill="var(--phase-one)"/>` + text(777, 295, "melhor", { size: 28, fill: "#fff", weight: 700 }) + text(777, 333, "de 0 a 7", { size: 24, fill: "#fff" });
+  mount("fig-restarts", width, height, out);
+}
+
+function drawDinkelIdea() {
+  const width = 760, height = 640, left = 70, top = 30, bottom = 80, right = 20;
+  const steps = [186, 639, 813, 904];
+  const band = (width - left - right) / steps.length;
+  const x = (i) => left + i * band, y = (v) => top + (1 - v / 1000) * (height - top - bottom);
+  let out = `<line x1="${left}" x2="${width - right}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" stroke-width="2"/>`;
+  for (let i = 0; i < steps.length; i++) {
+    out += `<rect x="${x(i) + 10}" y="${y(steps[i])}" width="${band - 20}" height="${y(0) - y(steps[i])}" rx="10" fill="var(--phase-two)" opacity="${0.35 + i * 0.2}"/>`;
+    out += text(x(i) + band / 2, y(steps[i]) - 14, `λ${i}`, { size: 32, fill: "var(--ink)", weight: 700 });
+    out += text(x(i) + band / 2, y(0) + 36, i < 3 ? "sim ↑" : "não: fim", { size: 26, fill: i < 3 ? "var(--good)" : "var(--ink-soft)", weight: 700 });
+  }
+  out += text(left + 10, height - 12, "cada pergunta respondida com sim aumenta λ", { size: 22, anchor: "start" });
+  mount("fig-dinkel-idea", width, height, out);
+}
+
+function drawLambda() {
+  const width = 1060, height = 640, left = 90, right = 40, top = 30, bottom = 90, max = 1800;
+  const x = (i) => left + 40 + i * (width - left - right - 80) / (LAMBDA_X14.length - 1);
+  const y = (v) => top + (1 - v / max) * (height - top - bottom);
+  let out = "";
+  for (let t = 0; t <= max; t += 300) {
+    out += `<line x1="${left}" x2="${width - right}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/>` + text(left - 12, y(t) + 7, t, { size: 20, anchor: "end" });
+  }
+  out += `<line x1="${left}" x2="${width - right}" y1="${y(1633.67)}" y2="${y(1633.67)}" stroke="var(--best)" stroke-width="2.5" stroke-dasharray="8 6"/>`;
+  out += text(width - right, y(1633.67) - 10, "melhor conhecido 1633,7", { size: 20, anchor: "end", fill: "var(--ink)" });
+  const points = LAMBDA_X14.map((p, i) => `${x(i)},${y(p[1])}`).join(" ");
+  out += `<polyline points="${points}" fill="none" stroke="var(--phase-two)" stroke-width="5" stroke-linejoin="round"/>`;
+  LAMBDA_X14.forEach(([label, ratio, aisles], i) => {
+    const color = i === 0 ? "var(--phase-one)" : "var(--phase-two)";
+    out += `<circle cx="${x(i)}" cy="${y(ratio)}" r="13" fill="${color}"/>`;
+    out += text(x(i), y(ratio) - 26, fmt(ratio, 1), { size: 26, weight: 800, fill: color });
+    out += text(x(i), height - bottom + 34, label, { size: 20 });
+    out += text(x(i), height - bottom + 62, `${aisles} corredores`, { size: 20, fill: "var(--ink)", weight: 600 });
+  });
+  out += text(28, (top + height - bottom) / 2, "unidades por corredor", { size: 22, rotate: -90, fill: "var(--ink)" });
+  mount("fig-lambda", width, height, out);
+}
+
+function drawChild() {
+  const width = 900, height = 620;
+  let out = "";
+  out += `<rect x="20" y="40" width="380" height="520" rx="20" fill="var(--panel)" stroke="#cbd5e1" stroke-width="3"/>`;
+  out += text(210, 90, "programa principal", { size: 28, fill: "var(--ink)", weight: 700 });
+  out += `<rect x="60" y="130" width="300" height="80" rx="12" fill="#475569"/>` + text(210, 180, "piso guloso", { size: 24, fill: "#fff", weight: 700 });
+  out += `<rect x="60" y="240" width="300" height="80" rx="12" fill="var(--phase-one)"/>` + text(210, 290, "fase 1", { size: 24, fill: "#fff", weight: 700 });
+  out += `<rect x="60" y="390" width="300" height="130" rx="12" fill="#fff" stroke="var(--good)" stroke-width="4"/>` + text(210, 440, "melhor onda", { size: 24, fill: "var(--good)", weight: 700 }) + text(210, 476, "válida e gravada", { size: 22 });
+  out += `<rect x="520" y="140" width="360" height="300" rx="20" fill="#eff6ff" stroke="var(--phase-two)" stroke-width="3" stroke-dasharray="10 7"/>`;
+  out += text(700, 190, "processo filho", { size: 28, fill: "var(--phase-two)", weight: 700 });
+  out += text(700, 240, "CP-SAT, 8 núcleos", { size: 22 }) + text(700, 274, "até 4 GB de memória", { size: 22 });
+  out += `<rect x="560" y="310" width="280" height="90" rx="12" fill="var(--phase-two)"/>` + text(700, 364, "fase 2", { size: 26, fill: "#fff", weight: 700 });
+  out += `<path d="M360 280 L 520 280" stroke="var(--ink-faint)" stroke-width="4" marker-end="url(#arrow)"/>` + text(440, 266, "parte da fase 1", { size: 18 });
+  out += `<path d="M560 400 C 480 460, 440 460, 360 455" fill="none" stroke="var(--good)" stroke-width="4" marker-end="url(#arrow-good)"/>` + text(470, 500, "só se melhor", { size: 20, fill: "var(--good)", weight: 700 });
+  out += text(700, 500, "travou ou faltou memória?", { size: 20, fill: "var(--bad)", weight: 700 }) + text(700, 530, "fica a fase 1", { size: 20, fill: "var(--bad)" });
+  out = `<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-faint)"/></marker><marker id="arrow-good" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--good)"/></marker></defs>` + out;
+  mount("fig-child", width, height, out);
+}
+
+function drawPhases() {
+  instanceBars("fig-phases", RESULTS, [
+    { value: (r) => r[3] / r[2], color: () => "var(--phase-one)" },
+    { value: (r) => r[4] / r[2], color: () => "var(--phase-two)" },
+  ], { width: 1500, height: 600 });
+}
+
+function drawFinal() {
+  instanceBars("fig-final", RESULTS, [
+    { value: (r) => r[1] / r[2], color: (r) => SET_COLOR[r[0][0]] },
+  ], { width: 1000, height: 720 });
+}
+
+function drawPerSet() {
+  const box = document.getElementById("per-set");
+  box.innerHTML = ["a", "b", "x"].map((set) => {
+    const rows = RESULTS.filter((r) => r[0][0] === set);
+    const sum = rows.reduce((s, r) => s + r[1] / r[2], 0);
+    const tie = rows.filter((r) => r[1] / r[2] > 0.99999).length;
+    const p1 = rows.reduce((s, r) => s + r[3] / r[2], 0);
+    return `<div class="card" style="gap:18px">
+      <h3 style="font-size:40px; color:${SET_COLOR[set]}">conjunto ${set}</h3>
+      <div class="big-number" style="font-size:110px; color:${SET_COLOR[set]}">${fmt(sum, 2)}<small style="font-size:40px"> / ${rows.length}</small></div>
+      <div class="chart" id="set-${set}" style="height:230px; flex:none"></div>
+      <p style="font-size:26px"><b>${tie}</b> de ${rows.length} empatam com o melhor conhecido</p>
+      <p style="font-size:26px" class="soft">fase 1 sozinha: ${fmt(p1, 2)}</p>
+    </div>`;
+  }).join("");
+  for (const set of ["a", "b", "x"]) {
+    const rows = RESULTS.filter((r) => r[0][0] === set);
+    const width = 440, height = 230, band = width / rows.length;
+    let out = `<line x1="0" x2="${width}" y1="10" y2="10" stroke="var(--best)" stroke-width="2" stroke-dasharray="6 5"/>`;
+    rows.forEach((r, i) => {
+      const v = r[1] / r[2], h = 200 * v;
+      out += `<rect x="${i * band + 2}" y="${210 - h}" width="${band - 4}" height="${h}" rx="2" fill="${SET_COLOR[set]}" opacity="${v > 0.99999 ? 1 : 0.5}"/>`;
+    });
+    out += text(0, 230, "cada barra é uma instância", { size: 16, anchor: "start" });
+    mount(`set-${set}`, width, height, out);
+  }
+}
+
+function drawGap() {
+  const big = RESULTS.filter((r) => r[1] / r[2] < 0.7);
+  const width = 1060, height = 640, left = 80, right = 10, top = 20, bottom = 70, max = 1700;
+  const band = (width - left - right) / big.length, y = (v) => top + (1 - v / max) * (height - top - bottom);
+  let out = "";
+  for (let t = 0; t <= max; t += 400) out += `<line x1="${left}" x2="${width - right}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/>` + text(left - 12, y(t) + 7, t, { size: 20, anchor: "end" });
+  big.forEach((r, i) => {
+    const x = left + band * i + band * 0.18, w = band * 0.64;
+    out += `<rect x="${x}" y="${y(r[2])}" width="${w}" height="${y(0) - y(r[2])}" rx="5" fill="none" stroke="var(--best)" stroke-width="3"/>`;
+    out += `<rect x="${x + 6}" y="${y(r[4])}" width="${w - 12}" height="${y(0) - y(r[4])}" rx="3" fill="var(--phase-two)"/>`;
+    out += `<rect x="${x + 6}" y="${y(r[3])}" width="${w - 12}" height="${y(0) - y(r[3])}" rx="3" fill="var(--phase-one)"/>`;
+    out += text(x + w / 2, y(r[2]) - 10, `${Math.round(r[1] / r[2] * 100)}%`, { size: 20, fill: "var(--ink)", weight: 700 });
+    out += text(x + w / 2, height - bottom + 30, r[0], { size: 19, fill: SET_COLOR[r[0][0]], weight: 700 });
+  });
+  out += text(20, (top + height - bottom) / 2, "unidades por corredor", { size: 22, rotate: -90, fill: "var(--ink)" });
+  out += text(left, height - 8, "percentual = resultado final ÷ melhor conhecido", { size: 20, anchor: "start" });
+  mount("fig-gap", width, height, out);
+}
+
+/* ---------- Navigation ---------- */
+const slides = [...document.querySelectorAll(".slide")];
+let current = 0;
+
+function fitStage() {
+  const scale = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+  const stage = document.getElementById("stage");
+  stage.style.transform = `scale(${scale})`;
+  stage.style.left = `${(window.innerWidth - 1600 * scale) / 2}px`;
+  stage.style.top = `${(window.innerHeight - 900 * scale) / 2}px`;
+}
+
+function show(index) {
+  current = Math.max(0, Math.min(slides.length - 1, index));
+  slides.forEach((s, i) => s.classList.toggle("active", i === current));
+  const slide = slides[current];
+  const presenter = PRESENTERS[Number(slide.dataset.presenter) - 1];
+  const footer = document.getElementById("footer");
+  footer.querySelector(".who").textContent = presenter.name;
+  footer.querySelector(".who").style.background = presenter.color;
+  footer.querySelector(".block").textContent = presenter.part;
+  footer.querySelector(".bar div").style.width = `${((current + 1) / slides.length) * 100}%`;
+  footer.querySelector(".num").textContent = `${current + 1} / ${slides.length}`;
+  const notes = slide.querySelector(".notes");
+  document.getElementById("notes").innerHTML =
+    `<div class="meta">${presenter.name} · ${presenter.part} (${presenter.minutes} no bloco)</div>${notes ? notes.innerHTML : ""}`;
+  history.replaceState(null, "", `#${current + 1}`);
+}
+
+document.addEventListener("keydown", (event) => {
+  const key = event.key;
+  if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(key)) show(current + 1);
+  else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(key)) show(current - 1);
+  else if (key === "Home") show(0);
+  else if (key === "End") show(slides.length - 1);
+  else if (key === "n" || key === "N") document.getElementById("notes").classList.toggle("on");
+  else if (key === "f" || key === "F") {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+  } else return;
+  event.preventDefault();
+});
+document.addEventListener("click", (event) => {
+  if (event.target.closest("#notes")) return;
+  show(current + (event.clientX > window.innerWidth / 3 ? 1 : -1));
+});
+window.addEventListener("resize", fitStage);
+
+document.getElementById("group-names").textContent = PRESENTERS.map((p) => p.name).join(" · ");
+drawWarehouse("fig-cover", 760, 720, [1, 4, 6], { labelSize: 18 });
+drawAgenda();
+drawWarehouse("fig-warehouse", 900, 640, [1, 4, 6]);
+drawExampleTables();
+drawStock();
+drawRatioExample();
+drawScale();
+drawTimeline();
+drawGreedy();
+drawMoves();
+drawAB();
+drawRestarts();
+drawDinkelIdea();
+drawLambda();
+drawChild();
+drawPhases();
+drawFinal();
+drawPerSet();
+drawGap();
+fitStage();
+show(Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+</script>
+</body>
+</html>
