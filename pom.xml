@@ -46,6 +46,30 @@
 
     <build>
         <plugins>
+            <!-- Grava o hash do commit em target/classes/git.properties, que entra no jar e e
+                 lido pelo RunLog em tempo de execucao. Sem repositorio git (ou sem git
+                 instalado) o plugin e ignorado e o log diz que nao ha hash, em vez de
+                 falhar o build. Versao 9.0.1 exige Maven >= 3.6.3; a 10.x exige >= 3.9.0. -->
+            <plugin>
+                <groupId>io.github.git-commit-id</groupId>
+                <artifactId>git-commit-id-maven-plugin</artifactId>
+                <version>9.0.1</version>
+                <executions>
+                    <execution>
+                        <id>get-the-git-infos</id>
+                        <phase>initialize</phase>
+                        <goals>
+                            <goal>revision</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <generateGitPropertiesFile>true</generateGitPropertiesFile>
+                    <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename>
+                    <failOnNoGitDirectory>false</failOnNoGitDirectory>
+                    <failOnUnableToExtractRepoInfo>false</failOnUnableToExtractRepoInfo>
+                </configuration>
+            </plugin>
             <!-- Testes marcados com @Tag("heavy") (ponta a ponta, dependem de Python e do checker.py)
                  ficam fora do build padrao; rodam com: mvn test -Pheavy-tests -->
             <plugin>

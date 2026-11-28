@@ -1,9 +1,13 @@
 package org.sbpo2025.challenge;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -17,6 +21,12 @@ class RunLogTest {
 
     private static String logOf(ByteArrayOutputStream bytes) {
         return bytes.toString(StandardCharsets.UTF_8);
+    }
+
+    /** The git.properties the build writes into the jar. */
+    private static InputStream buildProperties(String... lines) {
+        return new ByteArrayInputStream(String.join(System.lineSeparator(), lines)
+                .getBytes(StandardCharsets.UTF_8));
     }
 
     @Test
@@ -114,5 +124,29 @@ class RunLogTest {
         String text = logOf(bytes);
         assertTrue(text.contains("phase_two:"), text);
         assertTrue(text.contains("termination: budget_exhausted"), text);
+    }
+
+    @Test
+    void commitComesFromTheBuildAndNotFromGitAtRunTime() throws IOException {
+        assertEquals("abc1234", RunLog.commitFrom(
+                buildProperties("git.commit.id.abbrev=abc1234", "git.dirty=false")));
+        assertEquals("abc1234", RunLog.commitFrom(buildProperties("git.commit.id.abbrev=abc1234")),
+                "no dirty flag recorded is not a dirty tree");
+    }
+
+    @Test
+    void aDirtyWorkingTreeIsMarkedNextToTheCommit() throws IOException {
+        assertEquals("abc1234 (dirty)", RunLog.commitFrom(
+                buildProperties("git.commit.id.abbrev=abc1234", "git.dirty=true")));
+    }
+
+    @Test
+    void withoutAHashTheLogSaysWhyInsteadOfUnknown() throws IOException {
+        assertEquals(RunLog.NO_COMMIT, RunLog.commitFrom(null), "jar carries no git.properties");
+        assertEquals(RunLog.NO_COMMIT, RunLog.commitFrom(buildProperties("git.branch=master")),
+                "git.properties without the hash");
+        assertEquals(RunLog.NO_COMMIT, RunLog.commitFrom(buildProperties("git.commit.id.abbrev=")),
+                "hash recorded empty");
+        assertTrue(RunLog.NO_COMMIT.contains("without a git repository"), RunLog.NO_COMMIT);
     }
 }
