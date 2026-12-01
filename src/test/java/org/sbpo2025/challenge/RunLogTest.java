@@ -1,6 +1,7 @@
 package org.sbpo2025.challenge;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -138,6 +139,17 @@ class RunLogTest {
     void aDirtyWorkingTreeIsMarkedNextToTheCommit() throws IOException {
         assertEquals("abc1234 (dirty)", RunLog.commitFrom(
                 buildProperties("git.commit.id.abbrev=abc1234", "git.dirty=true")));
+    }
+
+    @Test
+    void aRootGitPropertiesFromAnotherJarIsNeverTakenForOurs() {
+        assertNotNull(
+                RunLogTest.class.getClassLoader().getResource("git.properties"),
+                "src/test/resources/git.properties must be on the classpath, or this test proves nothing");
+
+        assertFalse(
+                RunLog.commitFromBuild().contains("fixture-root"),
+                "the commit must come from the resource next to the class, not from the classpath root");
     }
 
     @Test
