@@ -1,0 +1,23 @@
+commit: 5fb268f
+seed: 20250601
+configuration:
+  wave.timeLimitSeconds=600
+  wave.reserveSeconds=15
+  wave.seed=20250601
+  wave.phaseOne=aisles
+  wave.phaseTwo=on
+  wave.phaseOneIterations=1000
+  wave.phaseOneStagnation=500
+phase_one: 4669 ms, objective 22918/123 (186.3252032520325)
+phase_two_child: model built in 1193 ms; CP-SAT seed 20250601
+phase_two_child: improved to 11500/18 (638.8888888888889)
+phase_two_child: iteration 1: lambda 22918/123, FEASIBLE in 317026 ms of 288669
+phase_two_child: improved to 8132/10 (813.2)
+phase_two_child: improved to 6330/7 (904.2857142857143)
+phase_two_child: iteration 2: lambda 11500/18, FEASIBLE in 130875 ms of 129550
+phase_two_child: iteration 3: lambda 6330/7, FEASIBLE in 66704 ms of 63763
+phase_two_child: iteration 4: lambda 6330/7, FEASIBLE in 61146 ms of 60378
+phase_two_child: stop: no improvement within the time left
+phase_two_status: improved (child exit 0)
+phase_two: 580134 ms, objective 6330/7 (904.2857142857143)
+termination: budget_exhausted
