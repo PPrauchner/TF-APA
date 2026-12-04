@@ -11,8 +11,14 @@ import java.util.Properties;
  */
 public final class RunLog {
 
-    /** Resource the build writes the commit into; see the git-commit-id plugin in the pom. */
-    private static final String GIT_PROPERTIES = "/git.properties";
+    /**
+     * Resource the build writes the commit into, looked up next to this class and not at the
+     * root of the classpath: the shaded jar merges every dependency into one tree, and a
+     * library shipping its own {@code /git.properties} would answer in its place — a build of
+     * ours with no git would then report that library's commit as if it were ours. The
+     * git-commit-id plugin in the pom writes it to this package's folder.
+     */
+    private static final String GIT_PROPERTIES = "git.properties";
 
     /** Key of the abbreviated hash inside {@link #GIT_PROPERTIES}. */
     private static final String COMMIT_KEY = "git.commit.id.abbrev";
@@ -98,7 +104,7 @@ public final class RunLog {
      *
      * @return the commit, or {@link #NO_COMMIT}
      */
-    private static String commitFromBuild() {
+    static String commitFromBuild() {
         try (InputStream stream = RunLog.class.getResourceAsStream(GIT_PROPERTIES)) {
             return commitFrom(stream);
         } catch (IOException e) {

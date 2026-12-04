@@ -65,7 +65,11 @@
                 </executions>
                 <configuration>
                     <generateGitPropertiesFile>true</generateGitPropertiesFile>
-                    <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename>
+                    <!-- Na pasta do pacote, nao na raiz do classpath: o jar sombreado junta as
+                         dependencias numa arvore so, e uma biblioteca com o proprio
+                         git.properties na raiz responderia no lugar do nosso. O RunLog procura
+                         o recurso ao lado da propria classe; mudar o pacote exige mudar aqui. -->
+                    <generateGitPropertiesFilename>${project.build.outputDirectory}/org/sbpo2025/challenge/git.properties</generateGitPropertiesFilename>
                     <failOnNoGitDirectory>false</failOnNoGitDirectory>
                     <failOnUnableToExtractRepoInfo>false</failOnUnableToExtractRepoInfo>
                 </configuration>
